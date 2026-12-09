@@ -1,7 +1,6 @@
 // ─────────────────────────────────────────────────────────────
-// components/modals/CustomerProfileSheet.tsx — ประวัติการกู้รายบุคคลทั้งหมด
+// components/modals/CustomerProfileSheet.tsx — ประวัติลูกค้ารายบุคคล (โทน Monochrome Ledger)
 // ─────────────────────────────────────────────────────────────
-import { Plus } from 'lucide-react';
 import type { CustomerSummary, LoanRecord } from '../../types/loan';
 import { formatBaht, formatThaiShortDate } from '../../lib/format';
 import { BottomSheet } from '../ui/BottomSheet';
@@ -26,7 +25,7 @@ export function CustomerProfileSheet({
     <BottomSheet
       open={Boolean(customer)}
       onClose={onClose}
-      subtitle={`สัญญาทั้งหมด ${customer.activeLoans.length + customer.historyLoans.length} รายการ`}
+      subtitle={`ประวัติสัญญาทั้งหมด ${customer.activeLoans.length + customer.historyLoans.length} รายการ`}
       title={customer.name}
       headerRight={<CustomerTierBadge tier={customer.tier} />}
       footer={
@@ -37,55 +36,44 @@ export function CustomerProfileSheet({
               onClose();
               onQuickLend(customer);
             }}
-            className="flex min-h-12 w-full items-center justify-center gap-2 rounded-2xl bg-emerald-600 text-sm font-extrabold text-white shadow-md hover:bg-emerald-500 dark:bg-emerald-500 dark:text-slate-950"
+            className="h-10 w-full rounded-lg bg-zinc-950 text-sm font-semibold text-white hover:bg-zinc-800 dark:bg-zinc-100 dark:text-zinc-950"
           >
-            <Plus className="h-4 w-4 stroke-[2.6]" />
-            <span>
-              ปล่อยกู้ให้ {customer.name} (ปกติ {formatBaht(customer.lastPrincipal)} ·{' '}
-              {customer.lastDaysBorrowed} วัน)
-            </span>
+            ปล่อยกู้ให้ {customer.name} ({formatBaht(customer.lastPrincipal)} ·{' '}
+            {customer.lastDaysBorrowed} วัน)
           </button>
         ) : undefined
       }
     >
-      <div className="space-y-4">
-        {/* สถิติรวมของลูกค้าคนนี้ */}
-        <div className="grid grid-cols-3 gap-2">
-          <div className="rounded-2xl bg-emerald-50/70 p-3 dark:bg-emerald-500/10">
-            <div className="text-[11px] font-semibold text-emerald-800 dark:text-emerald-300">
-              กำไรจากคนนี้
-            </div>
-            <div className="num mt-0.5 text-base font-extrabold text-emerald-700 dark:text-emerald-300">
+      <div className="space-y-5">
+        {/* Hairline 3-column summary */}
+        <div className="grid grid-cols-3 divide-x divide-zinc-200 border-b border-zinc-200 pb-4 text-xs dark:divide-zinc-800 dark:border-zinc-800">
+          <div className="pr-3">
+            <div className="text-zinc-500">กำไรสะสม</div>
+            <div className="num mt-0.5 text-base font-semibold text-emerald-700 dark:text-emerald-400">
               +{formatBaht(customer.totalEarnedInterest)}
             </div>
           </div>
-
-          <div className="rounded-2xl bg-slate-100 p-3 dark:bg-slate-800/70">
-            <div className="text-[11px] font-semibold text-slate-500 dark:text-slate-400">
-              ปิดยอด / ต่อดอก
-            </div>
-            <div className="num mt-0.5 text-base font-extrabold text-slate-900 dark:text-white">
+          <div className="px-3">
+            <div className="text-zinc-500">ปิดยอด / ต่อดอก</div>
+            <div className="num mt-0.5 text-base font-semibold text-zinc-950 dark:text-zinc-50">
               {customer.completedCount} / {customer.totalRenewals}
             </div>
           </div>
-
-          <div className="rounded-2xl bg-slate-100 p-3 dark:bg-slate-800/70">
-            <div className="text-[11px] font-semibold text-slate-500 dark:text-slate-400">
-              ประวัติส่งช้า
-            </div>
-            <div className="num mt-0.5 text-base font-extrabold text-slate-900 dark:text-white">
+          <div className="pl-3">
+            <div className="text-zinc-500">ส่งช้า</div>
+            <div className="num mt-0.5 text-base font-semibold text-zinc-950 dark:text-zinc-50">
               {customer.lateCount} ครั้ง
             </div>
           </div>
         </div>
 
-        {/* สัญญาที่กำลังกู้อยู่ตอนนี้ */}
+        {/* กำลังกู้ */}
         {customer.activeLoans.length > 0 && (
-          <div>
-            <div className="mb-2 text-xs font-bold text-slate-500 dark:text-slate-400">
-              กำลังกู้อยู่ ({customer.activeLoans.length} สัญญา)
+          <div className="space-y-2">
+            <div className="text-xs font-medium text-zinc-500">
+              กำลังกู้อยู่ ({customer.activeLoans.length})
             </div>
-            <div className="space-y-2">
+            <div className="divide-y divide-zinc-200/80 overflow-hidden rounded-lg border border-zinc-200 dark:divide-zinc-800 dark:border-zinc-800">
               {customer.activeLoans.map((l) => (
                 <button
                   key={l.id}
@@ -94,24 +82,22 @@ export function CustomerProfileSheet({
                     onClose();
                     onSelectLoan(l);
                   }}
-                  className="flex w-full items-center justify-between rounded-2xl border border-emerald-200 bg-emerald-50/40 p-3 text-left dark:border-emerald-500/30 dark:bg-emerald-500/10"
+                  className="flex w-full items-center justify-between px-3.5 py-2.5 text-left hover:bg-zinc-50 dark:hover:bg-white/[0.02]"
                 >
                   <div>
                     <div className="flex items-center gap-2">
-                      <span className="num text-xs font-bold text-slate-500">{l.id}</span>
+                      <span className="num text-xs text-zinc-400">{l.id}</span>
                       <LoanStatusBadge loan={l} />
                     </div>
-                    <div className="mt-0.5 text-xs text-slate-600 dark:text-slate-300">
-                      ยืม {formatThaiShortDate(l.borrowDate)} → ครบ {formatThaiShortDate(l.dueDate)}
+                    <div className="mt-0.5 text-xs text-zinc-500">
+                      {formatThaiShortDate(l.borrowDate)} → {formatThaiShortDate(l.dueDate)}
                     </div>
                   </div>
                   <div className="text-right">
-                    <div className="num text-base font-extrabold text-slate-900 dark:text-white">
+                    <div className="num text-sm font-semibold text-zinc-950 dark:text-zinc-50">
                       {formatBaht(l.totalExpected)}
                     </div>
-                    <div className="num text-[11px] text-slate-500">
-                      ต้น {formatBaht(l.principal)}
-                    </div>
+                    <div className="num text-xs text-zinc-500">ต้น {formatBaht(l.principal)}</div>
                   </div>
                 </button>
               ))}
@@ -121,11 +107,11 @@ export function CustomerProfileSheet({
 
         {/* ประวัติย้อนหลัง */}
         {customer.historyLoans.length > 0 && (
-          <div>
-            <div className="mb-2 text-xs font-bold text-slate-500 dark:text-slate-400">
-              ประวัติที่ผ่านมา ({customer.historyLoans.length} รายการ)
+          <div className="space-y-2">
+            <div className="text-xs font-medium text-zinc-500">
+              ประวัติที่ผ่านมา ({customer.historyLoans.length})
             </div>
-            <div className="space-y-1.5">
+            <div className="divide-y divide-zinc-200/70 overflow-hidden rounded-lg border border-zinc-200 dark:divide-zinc-800 dark:border-zinc-800">
               {customer.historyLoans.map((l) => (
                 <button
                   key={l.id}
@@ -134,25 +120,25 @@ export function CustomerProfileSheet({
                     onClose();
                     onSelectLoan(l);
                   }}
-                  className="flex w-full items-center justify-between rounded-xl border border-slate-200/75 bg-white px-3 py-2.5 text-left hover:bg-slate-50 dark:border-slate-800 dark:bg-slate-900/40"
+                  className="flex w-full items-center justify-between px-3.5 py-2.5 text-left hover:bg-zinc-50 dark:hover:bg-white/[0.02]"
                 >
                   <div>
                     <div className="flex items-center gap-2">
-                      <span className="num text-xs font-semibold text-slate-400">{l.id}</span>
+                      <span className="num text-xs text-zinc-400">{l.id}</span>
                       <LoanStatusBadge loan={l} />
                     </div>
-                    <div className="mt-0.5 text-[11px] text-slate-500 dark:text-slate-400">
+                    <div className="mt-0.5 text-xs text-zinc-500">
                       {formatThaiShortDate(l.borrowDate)} →{' '}
                       {formatThaiShortDate(l.actualDate || l.dueDate)}
                     </div>
                   </div>
                   <div className="text-right">
-                    <div className="num text-sm font-bold text-slate-900 dark:text-white">
+                    <div className="num text-xs font-medium text-zinc-900 dark:text-zinc-200">
                       ต้น {formatBaht(l.principal)}
                     </div>
                     {l.paidInterest > 0 && (
-                      <div className="num text-[11px] font-bold text-emerald-600 dark:text-emerald-400">
-                        ดอก +{formatBaht(l.paidInterest)}
+                      <div className="num text-xs text-emerald-700 dark:text-emerald-400">
+                        +{formatBaht(l.paidInterest)}
                       </div>
                     )}
                   </div>

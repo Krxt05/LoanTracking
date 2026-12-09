@@ -1,5 +1,5 @@
 // ─────────────────────────────────────────────────────────────
-// components/charts/CashflowChart.tsx — กราฟแท่งเปรียบเทียบดอกที่คาด vs ดอกรับจริงรายวัน
+// components/charts/CashflowChart.tsx — กราฟแท่งเปรียบเทียบดอกคาดหวัง vs รับจริงรายวัน (Monochrome)
 // ─────────────────────────────────────────────────────────────
 import { useState } from 'react';
 import type { DailyCashflowPoint } from '../../lib/analytics';
@@ -17,7 +17,7 @@ export function CashflowChart({ points, loans, onSelectLoan }: CashflowChartProp
 
   if (points.length === 0) {
     return (
-      <div className="py-8 text-center text-xs text-slate-400">
+      <div className="flex h-44 items-center justify-center text-xs text-zinc-400">
         ยังไม่มีข้อมูลกระแสเงินสดรายวัน
       </div>
     );
@@ -37,24 +37,28 @@ export function CashflowChart({ points, loans, onSelectLoan }: CashflowChartProp
 
   return (
     <div>
-      <div className="mb-3 flex items-center justify-between text-xs">
-        <span className="font-bold text-slate-500 dark:text-slate-400">
-          ดอกเบี้ยรายวัน ({points.length} วันล่าสุด · แตะแท่งเพื่อดูชื่อ)
-        </span>
-        <div className="flex items-center gap-3 text-[11px] font-semibold">
-          <span className="flex items-center gap-1 text-slate-500">
-            <span className="inline-block h-2.5 w-2.5 rounded-xs bg-slate-300 dark:bg-slate-700" />
+      <div className="mb-4 flex items-start justify-between gap-2">
+        <div>
+          <h3 className="text-sm font-semibold text-zinc-950 dark:text-zinc-50">
+            กระแสเงินสดดอกเบี้ยรายวัน
+          </h3>
+          <p className="mt-0.5 text-xs text-zinc-500 dark:text-zinc-400">
+            แตะวันที่เพื่อดูรายชื่อผู้กู้
+          </p>
+        </div>
+        <div className="flex items-center gap-3 text-xs text-zinc-500">
+          <span className="flex items-center gap-1.5">
+            <span className="h-2 w-2 rounded-full bg-zinc-300 dark:bg-zinc-700" />
             คาดหวัง
           </span>
-          <span className="flex items-center gap-1 text-emerald-600 dark:text-emerald-400">
-            <span className="inline-block h-2.5 w-2.5 rounded-xs bg-emerald-500" />
+          <span className="flex items-center gap-1.5">
+            <span className="h-2 w-2 rounded-full bg-zinc-950 dark:bg-zinc-100" />
             รับจริง
           </span>
         </div>
       </div>
 
-      {/* Horizontal scrollable bar strip */}
-      <div className="no-scrollbar flex items-end gap-1.5 overflow-x-auto pt-2 pb-1">
+      <div className="no-scrollbar flex items-end gap-1 overflow-x-auto pt-2 pb-1">
         {points.map((p) => {
           const expPct = Math.round((p.expectedInterest / maxVal) * 100);
           const recPct = Math.round((p.receivedInterest / maxVal) * 100);
@@ -66,28 +70,28 @@ export function CashflowChart({ points, loans, onSelectLoan }: CashflowChartProp
               type="button"
               onClick={() => setSelectedDate(active ? null : p.fullDate)}
               className={cn(
-                'flex min-w-[34px] flex-1 flex-col items-center rounded-xl px-1 py-1.5 transition-colors',
+                'flex min-w-[32px] flex-1 flex-col items-center rounded-lg px-1 py-1.5 transition-colors',
                 active
-                  ? 'bg-emerald-500/12 ring-1 ring-emerald-500/40'
-                  : 'hover:bg-slate-100 dark:hover:bg-slate-800/60'
+                  ? 'bg-zinc-100 dark:bg-zinc-800'
+                  : 'hover:bg-zinc-50 dark:hover:bg-zinc-900'
               )}
             >
-              <div className="flex h-24 w-full items-end justify-center gap-0.5">
+              <div className="flex h-28 w-full items-end justify-center gap-0.5">
                 <div
-                  className="w-2 rounded-t-sm bg-slate-300 dark:bg-slate-700"
-                  style={{ height: `${Math.max(expPct, p.expectedInterest > 0 ? 8 : 2)}%` }}
+                  className="w-1.5 rounded-t-xs bg-zinc-200 dark:bg-zinc-700"
+                  style={{ height: `${Math.max(expPct, p.expectedInterest > 0 ? 6 : 2)}%` }}
                 />
                 <div
-                  className="w-2 rounded-t-sm bg-emerald-500"
-                  style={{ height: `${Math.max(recPct, p.receivedInterest > 0 ? 8 : 2)}%` }}
+                  className="w-1.5 rounded-t-xs bg-zinc-950 dark:bg-zinc-100"
+                  style={{ height: `${Math.max(recPct, p.receivedInterest > 0 ? 6 : 2)}%` }}
                 />
               </div>
               <span
                 className={cn(
-                  'num mt-1.5 text-[10px] font-bold',
+                  'num mt-2 text-xs',
                   active
-                    ? 'text-emerald-700 dark:text-emerald-300'
-                    : 'text-slate-400 dark:text-slate-500'
+                    ? 'font-semibold text-zinc-950 dark:text-zinc-50'
+                    : 'text-zinc-400 dark:text-zinc-500'
                 )}
               >
                 {p.label}
@@ -97,37 +101,34 @@ export function CashflowChart({ points, loans, onSelectLoan }: CashflowChartProp
         })}
       </div>
 
-      {/* Drill-down detail panel */}
       {selectedDate && (
-        <div className="mt-3 rounded-2xl border border-slate-200/80 bg-slate-50 p-3 text-xs dark:border-slate-800 dark:bg-slate-900/60">
-          <div className="mb-2 flex items-center justify-between font-bold text-slate-700 dark:text-slate-200">
-            <span>รายละเอียดวันที่ {selectedDate}</span>
+        <div className="mt-3 rounded-lg border border-zinc-200 bg-zinc-50/70 p-3 text-xs dark:border-zinc-800 dark:bg-[#1a1a1a]">
+          <div className="mb-2 flex items-center justify-between font-semibold text-zinc-900 dark:text-zinc-100">
+            <span>รายการวันที่ {selectedDate}</span>
             <button
               type="button"
               onClick={() => setSelectedDate(null)}
-              className="text-[11px] text-slate-400 hover:text-slate-600"
+              className="font-normal text-zinc-400 hover:text-zinc-700"
             >
-              ซ่อน
+              ปิด
             </button>
           </div>
 
-          <div className="grid gap-2 sm:grid-cols-2">
+          <div className="grid gap-3 sm:grid-cols-2">
             <div>
-              <div className="mb-1 text-[11px] font-bold text-emerald-700 dark:text-emerald-400">
-                รับดอกจริง ({paidOnSelected.length} ราย)
-              </div>
+              <div className="mb-1 text-zinc-500">รับดอกจริง ({paidOnSelected.length})</div>
               {paidOnSelected.length === 0 ? (
-                <div className="text-[11px] text-slate-400">ไม่มีรายการรับเงิน</div>
+                <div className="text-zinc-400">—</div>
               ) : (
                 paidOnSelected.map((l) => (
                   <button
                     key={`paid-${l.id}`}
                     type="button"
                     onClick={() => onSelectLoan(l)}
-                    className="mb-1 flex w-full items-center justify-between rounded-lg bg-white px-2.5 py-1.5 text-left dark:bg-slate-800"
+                    className="flex w-full items-center justify-between py-1 text-left hover:underline"
                   >
-                    <span className="truncate font-semibold">{l.name}</span>
-                    <span className="num font-bold text-emerald-600 dark:text-emerald-400">
+                    <span className="truncate text-zinc-800 dark:text-zinc-200">{l.name}</span>
+                    <span className="num font-medium text-emerald-700 dark:text-emerald-400">
                       +{formatBaht(l.paidInterest)}
                     </span>
                   </button>
@@ -136,21 +137,19 @@ export function CashflowChart({ points, loans, onSelectLoan }: CashflowChartProp
             </div>
 
             <div>
-              <div className="mb-1 text-[11px] font-bold text-slate-500 dark:text-slate-400">
-                กำหนดครบวันนี้ ({dueOnSelected.length} ราย)
-              </div>
+              <div className="mb-1 text-zinc-500">กำหนดครบ ({dueOnSelected.length})</div>
               {dueOnSelected.length === 0 ? (
-                <div className="text-[11px] text-slate-400">ไม่มีกำหนดครบ</div>
+                <div className="text-zinc-400">—</div>
               ) : (
                 dueOnSelected.map((l) => (
                   <button
                     key={`due-${l.id}`}
                     type="button"
                     onClick={() => onSelectLoan(l)}
-                    className="mb-1 flex w-full items-center justify-between rounded-lg bg-white px-2.5 py-1.5 text-left dark:bg-slate-800"
+                    className="flex w-full items-center justify-between py-1 text-left hover:underline"
                   >
-                    <span className="truncate font-semibold">{l.name}</span>
-                    <span className="num font-bold text-slate-700 dark:text-slate-300">
+                    <span className="truncate text-zinc-800 dark:text-zinc-200">{l.name}</span>
+                    <span className="num font-medium text-zinc-700 dark:text-zinc-300">
                       {formatBaht(l.expectedInterest)}
                     </span>
                   </button>

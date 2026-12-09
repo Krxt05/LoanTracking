@@ -1,8 +1,8 @@
 // ─────────────────────────────────────────────────────────────
-// components/modals/ReminderSheet.tsx — ข้อความทวงหนี้ Messenger + แก้ไข Template บน KV
+// components/modals/ReminderSheet.tsx — ข้อความทวงหนี้ Messenger และแก้ไข Template (Monochrome)
 // ─────────────────────────────────────────────────────────────
 import { useEffect, useMemo, useState } from 'react';
-import { AlertCircle, Copy, Edit3, Save, Send } from 'lucide-react';
+import { Copy, Send } from 'lucide-react';
 import type { LoanRecord } from '../../types/loan';
 import { cn, formatBaht } from '../../lib/format';
 import { estimateLoanPenalty } from '../../lib/loanCalc';
@@ -62,7 +62,7 @@ export function ReminderSheet({
   const handleCopy = async () => {
     try {
       await navigator.clipboard.writeText(renderedText);
-      onCopySuccess('คัดลอกข้อความแล้ว วางในแชท Messenger ได้เลย');
+      onCopySuccess('คัดลอกข้อความแล้ว วางในแชทได้เลย');
     } catch {
       onCopyError();
     }
@@ -72,7 +72,7 @@ export function ReminderSheet({
     try {
       await navigator.clipboard.writeText(renderedText);
     } catch {
-      // ignore clipboard fallback
+      // ignore
     }
 
     if (navigator.share) {
@@ -84,7 +84,7 @@ export function ReminderSheet({
       }
     }
     window.open('https://www.messenger.com/', '_blank', 'noopener,noreferrer');
-    onCopySuccess('คัดลอกแล้ว เปิด Messenger แล้วกดวางได้เลย');
+    onCopySuccess('คัดลอกแล้ว เปิด Messenger แล้ววางได้เลย');
   };
 
   const handleSaveTemplate = async () => {
@@ -103,12 +103,12 @@ export function ReminderSheet({
       onClose={onClose}
       subtitle={
         isEditingTemplate
-          ? 'บันทึกบน Vercel KV ปลอดภัย ไม่เก็บเลขบัญชีในโค้ด'
+          ? 'บันทึกไว้บน Vercel KV ไม่เก็บเลขบัญชีลงซอร์สโค้ด'
           : loan
-            ? `${loan.name} · ${loan.id} · ปิดยอด ${formatBaht(loan.totalExpected)}`
+            ? `${loan.name} · ${loan.id}`
             : undefined
       }
-      title={isEditingTemplate ? 'ตั้งค่าข้อความทวงหนี้' : 'ส่งข้อความทวงหนี้'}
+      title={isEditingTemplate ? 'แก้ไขข้อความทวงหนี้' : 'ข้อความทวงหนี้'}
       headerRight={
         !editTemplateOnly && loan ? (
           <button
@@ -117,10 +117,9 @@ export function ReminderSheet({
               setDraft(template);
               setIsEditingTemplate((v) => !v);
             }}
-            className="flex h-9 items-center gap-1 rounded-full bg-slate-100 px-3 text-xs font-bold text-slate-700 dark:bg-slate-800 dark:text-slate-200"
+            className="h-8 rounded-lg border border-zinc-200 px-2.5 text-xs font-medium text-zinc-700 hover:bg-zinc-50 dark:border-zinc-700 dark:text-zinc-300"
           >
-            <Edit3 className="h-3.5 w-3.5" />
-            <span>{isEditingTemplate ? 'ดูตัวอย่าง' : 'แก้ข้อความหลัก'}</span>
+            {isEditingTemplate ? 'ดูตัวอย่าง' : 'แก้ข้อความหลัก'}
           </button>
         ) : undefined
       }
@@ -130,28 +129,27 @@ export function ReminderSheet({
             type="button"
             disabled={isSaving || !draft.trim()}
             onClick={handleSaveTemplate}
-            className="flex min-h-12 w-full items-center justify-center gap-2 rounded-2xl bg-slate-900 text-sm font-extrabold text-white disabled:opacity-50 dark:bg-white dark:text-slate-950"
+            className="h-10 w-full rounded-lg bg-zinc-950 text-sm font-semibold text-white disabled:opacity-45 dark:bg-zinc-100 dark:text-zinc-950"
           >
-            <Save className="h-4 w-4" />
-            <span>{isSaving ? 'กำลังบันทึก…' : 'บันทึกข้อความทวงหนี้'}</span>
+            {isSaving ? 'กำลังบันทึก…' : 'บันทึกข้อความ'}
           </button>
         ) : (
-          <div className="grid grid-cols-2 gap-2.5">
+          <div className="grid grid-cols-2 gap-2">
             <button
               type="button"
               onClick={handleCopy}
-              className="flex min-h-12 items-center justify-center gap-2 rounded-2xl bg-slate-900 text-sm font-extrabold text-white dark:bg-slate-100 dark:text-slate-950"
+              className="flex h-10 items-center justify-center gap-1.5 rounded-lg border border-zinc-200 bg-white text-sm font-medium text-zinc-900 hover:bg-zinc-50 dark:border-zinc-700 dark:bg-[#1f1f1f] dark:text-zinc-100"
             >
-              <Copy className="h-4 w-4" />
-              <span>คัดลอกข้อความ</span>
+              <Copy className="h-3.5 w-3.5 stroke-[1.75]" />
+              <span>คัดลอก</span>
             </button>
             <button
               type="button"
               onClick={handleShareMessenger}
-              className="flex min-h-12 items-center justify-center gap-2 rounded-2xl bg-[#0866FF] text-sm font-extrabold text-white shadow-md shadow-blue-600/25"
+              className="flex h-10 items-center justify-center gap-1.5 rounded-lg bg-zinc-950 text-sm font-semibold text-white hover:bg-zinc-800 dark:bg-zinc-100 dark:text-zinc-950"
             >
-              <Send className="h-4 w-4" />
-              <span>ส่งทาง Messenger</span>
+              <Send className="h-3.5 w-3.5 stroke-[1.75]" />
+              <span>ส่ง Messenger</span>
             </button>
           </div>
         )
@@ -163,74 +161,62 @@ export function ReminderSheet({
             rows={8}
             value={draft}
             onChange={(e) => setDraft(e.target.value)}
-            placeholder="พิมพ์ข้อความทวงหนี้และช่องทางโอนเงินของคุณ…"
-            className="w-full rounded-2xl border border-slate-200 bg-slate-50 p-3.5 text-sm leading-relaxed text-slate-900 outline-none focus:border-emerald-500 focus:bg-white dark:border-slate-700 dark:bg-slate-800 dark:text-white"
+            placeholder="พิมพ์ข้อความทวงหนี้และบัญชีรับโอน…"
+            className="w-full rounded-lg border border-zinc-200 bg-white p-3 text-sm leading-relaxed text-zinc-950 outline-none focus:border-zinc-900 dark:border-zinc-700 dark:bg-[#1f1f1f] dark:text-zinc-100 dark:focus:border-zinc-300"
           />
 
-          <div>
-            <div className="mb-1.5 text-xs font-bold text-slate-500 dark:text-slate-400">
-              แตะเพื่อแทรกตัวแปรอัตโนมัติ:
-            </div>
-            <div className="flex flex-wrap gap-1.5">
-              {REMINDER_TOKENS.map(({ token, desc }) => (
-                <button
-                  key={token}
-                  type="button"
-                  title={desc}
-                  onClick={() => setDraft((d) => `${d}${token}`)}
-                  className="rounded-full border border-slate-200 bg-white px-2.5 py-1 text-xs font-bold text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
-                >
-                  {token}
-                </button>
-              ))}
-            </div>
+          <div className="flex flex-wrap gap-1.5">
+            {REMINDER_TOKENS.map(({ token, desc }) => (
+              <button
+                key={token}
+                type="button"
+                title={desc}
+                onClick={() => setDraft((d) => `${d}${token}`)}
+                className="h-7 rounded-md border border-zinc-200 bg-zinc-50 px-2 text-xs font-medium text-zinc-700 hover:bg-zinc-100 dark:border-zinc-800 dark:bg-[#1f1f1f] dark:text-zinc-300"
+              >
+                {token}
+              </button>
+            ))}
           </div>
-
-          <p className="text-[11px] leading-relaxed text-slate-500 dark:text-slate-400">
-            ข้อความและเลขบัญชีจะถูกเก็บไว้ในฐานข้อมูลส่วนตัวบนเซิร์ฟเวอร์ (Vercel KV) เท่านั้น
-            ไม่ถูกบันทึกลงในโค้ดสาธารณะบน GitHub
-          </p>
         </div>
       ) : (
         <div className="space-y-3">
-          {/* สลับรูปแบบข้อความเมื่อมีค่าปรับ */}
           {penEst && penEst.suggestedAmount > 0 && (
-            <div className="grid grid-cols-2 gap-2 rounded-2xl bg-slate-100 p-1.5 dark:bg-slate-800">
+            <div className="grid grid-cols-2 gap-1 rounded-lg bg-zinc-100 p-1 dark:bg-zinc-800">
               <button
                 type="button"
                 onClick={() => setMode('late-with-penalty')}
                 className={cn(
-                  'rounded-xl py-2 text-xs font-extrabold transition-colors',
+                  'h-8 rounded-md text-xs font-medium',
                   mode === 'late-with-penalty'
-                    ? 'bg-rose-600 text-white shadow-xs'
-                    : 'text-slate-600 dark:text-slate-300'
+                    ? 'bg-white font-semibold text-zinc-950 shadow-2xs dark:bg-zinc-950 dark:text-zinc-50'
+                    : 'text-zinc-500 dark:text-zinc-400'
                 )}
               >
-                แจ้งค้าง + ค่าปรับ ({formatBaht(penEst.suggestedAmount)})
+                รวมค่าปรับ (+{formatBaht(penEst.suggestedAmount)})
               </button>
               <button
                 type="button"
                 onClick={() => setMode('standard')}
                 className={cn(
-                  'rounded-xl py-2 text-xs font-extrabold transition-colors',
+                  'h-8 rounded-md text-xs font-medium',
                   mode === 'standard'
-                    ? 'bg-white text-slate-900 shadow-xs dark:bg-slate-700 dark:text-white'
-                    : 'text-slate-600 dark:text-slate-300'
+                    ? 'bg-white font-semibold text-zinc-950 shadow-2xs dark:bg-zinc-950 dark:text-zinc-50'
+                    : 'text-zinc-500 dark:text-zinc-400'
                 )}
               >
-                ข้อความเตือนปกติ
+                ข้อความปกติ
               </button>
             </div>
           )}
 
           {isReminderTemplatePlaceholder(template) && (
-            <div className="flex items-center gap-2 rounded-xl bg-amber-50 px-3 py-2 text-xs font-semibold text-amber-800 dark:bg-amber-500/15 dark:text-amber-300">
-              <AlertCircle className="h-4 w-4 shrink-0" />
-              <span>ยังไม่ได้ตั้งค่าเลขบัญชี กดปุ่ม "แก้ข้อความหลัก" ด้านบนเพื่อใส่บัญชีรับโอน</span>
+            <div className="text-xs text-amber-700 dark:text-amber-400">
+              ยังไม่ได้ระบุเลขบัญชีรับโอน กด "แก้ข้อความหลัก" ด้านบนเพื่อตั้งค่า
             </div>
           )}
 
-          <div className="rounded-2xl border border-slate-200 bg-slate-50 p-4 text-sm leading-relaxed whitespace-pre-wrap break-words text-slate-800 select-all dark:border-slate-700 dark:bg-slate-800/70 dark:text-slate-100">
+          <div className="rounded-lg border border-zinc-200 bg-zinc-50 p-3.5 text-sm leading-relaxed whitespace-pre-wrap break-words text-zinc-800 select-all dark:border-zinc-800 dark:bg-[#1f1f1f] dark:text-zinc-200">
             {renderedText}
           </div>
         </div>

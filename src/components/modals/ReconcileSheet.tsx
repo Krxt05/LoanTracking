@@ -1,8 +1,7 @@
 // ─────────────────────────────────────────────────────────────
-// components/modals/ReconcileSheet.tsx — ปรับยอดเงินสดในแอปให้ตรงกับบัญชีธนาคารจริง (/api/capital)
+// components/modals/ReconcileSheet.tsx — เทียบยอดเงินสดกับบัญชีธนาคารจริง (/api/capital)
 // ─────────────────────────────────────────────────────────────
 import { useEffect, useState } from 'react';
-import { CheckCircle2 } from 'lucide-react';
 import type { CapitalConfig, DashboardSummary } from '../../types/loan';
 import { cn, formatBaht } from '../../lib/format';
 import { BottomSheet } from '../ui/BottomSheet';
@@ -48,23 +47,20 @@ export function ReconcileSheet({
     <BottomSheet
       open={open}
       onClose={onClose}
-      subtitle="ปรับทุนตั้งต้นให้ตรงกับยอดเงินสดในแอปธนาคาร โดยไม่กระทบกำไร"
-      title="เช็คยอดเงินสดกับบัญชีจริง"
+      subtitle="ปรับทุนตั้งต้นให้ตรงกับยอดจริงในธนาคาร โดยไม่กระทบกำไรสะสม"
+      title="เทียบยอดบัญชีธนาคาร"
       footer={
         <button
           type="button"
           disabled={!isValid || diff === 0 || isSaving || nextCapital <= 0}
           onClick={handleApply}
-          className="flex min-h-12 w-full items-center justify-center gap-2 rounded-2xl bg-emerald-600 text-sm font-extrabold text-white disabled:opacity-45 dark:bg-emerald-500 dark:text-slate-950"
+          className="h-10 w-full rounded-lg bg-zinc-950 text-sm font-semibold text-white disabled:opacity-40 dark:bg-zinc-100 dark:text-zinc-950"
         >
-          <CheckCircle2 className="h-4 w-4" />
-          <span>
-            {isSaving
-              ? 'กำลังบันทึก…'
-              : diff === 0 && isValid
-                ? 'ยอดเงินตรงกับบัญชีอยู่แล้ว'
-                : 'ปรับยอดให้ตรงกับบัญชีจริง'}
-          </span>
+          {isSaving
+            ? 'กำลังบันทึก…'
+            : diff === 0 && isValid
+              ? 'ยอดตรงกับบัญชีแล้ว'
+              : 'บันทึกยอดตามบัญชีจริง'}
         </button>
       }
     >
@@ -72,69 +68,72 @@ export function ReconcileSheet({
         <div>
           <label
             htmlFor="actual-bank-balance"
-            className="mb-1.5 block text-xs font-bold text-slate-600 dark:text-slate-300"
+            className="mb-1.5 block text-xs font-medium text-zinc-600 dark:text-zinc-400"
           >
-            ยอดเงินสดในบัญชีธนาคารตอนนี้ (บาท)
+            ยอดเงินสดในแอปธนาคารตอนนี้ (บาท)
           </label>
-          <div className="flex items-center rounded-2xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 focus-within:border-emerald-500 focus-within:bg-white dark:border-slate-700 dark:bg-slate-800">
-            <span className="text-xl font-extrabold text-slate-400">฿</span>
+          <div className="flex h-11 items-center rounded-lg border border-zinc-200 bg-white px-3 focus-within:border-zinc-900 dark:border-zinc-700 dark:bg-[#1f1f1f] dark:focus-within:border-zinc-300">
+            <span className="text-base text-zinc-400">฿</span>
             <input
               id="actual-bank-balance"
               type="text"
               inputMode="decimal"
               value={bankInput}
               onChange={(e) => setBankInput(e.target.value.replace(/[^0-9.]/g, ''))}
-              className="num ml-2 w-full bg-transparent text-2xl font-extrabold text-slate-900 outline-none dark:text-white"
+              className="num ml-2 w-full bg-transparent text-xl font-semibold text-zinc-950 outline-none dark:text-zinc-50"
             />
           </div>
         </div>
 
-        <div className="divide-y divide-slate-100 rounded-2xl border border-slate-200/80 bg-slate-50/70 px-4 py-1 text-sm dark:divide-slate-800 dark:border-slate-800 dark:bg-slate-900/50">
+        <div className="divide-y divide-zinc-200/80 border-y border-zinc-200/80 text-xs dark:divide-zinc-800 dark:border-zinc-800">
           <div className="flex justify-between py-2.5">
-            <span className="text-slate-500 dark:text-slate-400">แอปคำนวณว่ามี</span>
-            <span className="num font-bold">{formatBaht(summary.available)}</span>
+            <span className="text-zinc-500">แอปคำนวณว่ามี</span>
+            <span className="num font-medium text-zinc-950 dark:text-zinc-100">
+              {formatBaht(summary.available)}
+            </span>
           </div>
           <div className="flex justify-between py-2.5">
-            <span className="text-slate-500 dark:text-slate-400">ส่วนต่าง</span>
+            <span className="text-zinc-500">ส่วนต่าง</span>
             <span
               className={cn(
-                'num font-bold',
+                'num font-semibold',
                 diff === 0
-                  ? 'text-emerald-600 dark:text-emerald-400'
-                  : 'text-amber-600 dark:text-amber-400'
+                  ? 'text-zinc-500'
+                  : diff > 0
+                    ? 'text-emerald-700 dark:text-emerald-400'
+                    : 'text-red-600 dark:text-red-400'
               )}
             >
               {isValid ? formatBaht(diff, { signed: true }) : '—'}
             </span>
           </div>
           <div className="flex justify-between py-2.5">
-            <span className="text-slate-500 dark:text-slate-400">ทุนตั้งต้น</span>
-            <span className="num font-bold">
+            <span className="text-zinc-500">ทุนตั้งต้น</span>
+            <span className="num font-medium text-zinc-950 dark:text-zinc-100">
               {diff === 0 || !isValid
                 ? formatBaht(capitalCfg.capital)
                 : `${formatBaht(capitalCfg.capital)} → ${formatBaht(nextCapital)}`}
             </span>
           </div>
           <div className="flex justify-between py-2.5">
-            <span className="text-slate-500 dark:text-slate-400">กำไรจริงสุทธิ (ไม่ถูกแก้ไข)</span>
-            <span className="num font-bold text-emerald-600 dark:text-emerald-400">
+            <span className="text-zinc-500">กำไรจริงสุทธิ (คงเดิม)</span>
+            <span className="num font-medium text-emerald-700 dark:text-emerald-400">
               {formatBaht(summary.realProfit, { signed: true })}
             </span>
           </div>
         </div>
 
         {lastHistory && (
-          <div className="text-xs text-slate-500 dark:text-slate-400">
-            เทียบยอดล่าสุดเมื่อ{' '}
+          <div className="text-xs text-zinc-400">
+            ปรับล่าสุด{' '}
             {new Date(lastHistory.at).toLocaleDateString('th-TH', {
               day: 'numeric',
               month: 'short',
               hour: '2-digit',
               minute: '2-digit',
-            })}{' '}
-            น.
+            })}
             {lastHistory.bankBalance !== undefined
-              ? ` (ยอดธนาคาร ${formatBaht(lastHistory.bankBalance)})`
+              ? ` · ${formatBaht(lastHistory.bankBalance)}`
               : ''}
           </div>
         )}

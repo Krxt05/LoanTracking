@@ -1,5 +1,5 @@
 // ─────────────────────────────────────────────────────────────
-// components/ui/BottomSheet.tsx — แผ่น Bottom Sheet บนมือถือ / Modal บนจอใหญ่
+// components/ui/BottomSheet.tsx — แผ่น Bottom Sheet บนมือถือ / Clean Dialog บนจอใหญ่
 // ─────────────────────────────────────────────────────────────
 import React, { useEffect } from 'react';
 import { X } from 'lucide-react';
@@ -24,7 +24,7 @@ export function BottomSheet({
   children,
   footer,
   headerRight,
-  maxWidthClass = 'md:max-w-lg',
+  maxWidthClass = 'md:max-w-md',
 }: BottomSheetProps) {
   useEffect(() => {
     if (!open) return;
@@ -50,33 +50,33 @@ export function BottomSheet({
       aria-label={title}
     >
       <div
-        className="animate-backdrop fixed inset-0 bg-slate-950/55 backdrop-blur-[2px]"
+        className="animate-backdrop fixed inset-0 bg-black/50 backdrop-blur-[2px]"
         onClick={onClose}
       />
 
       <div
         className={cn(
-          'animate-sheet relative z-10 flex max-h-[92dvh] w-full flex-col overflow-hidden rounded-t-3xl bg-white shadow-2xl dark:bg-[#131a26] dark:ring-1 dark:ring-slate-800 md:rounded-3xl',
+          'animate-sheet relative z-10 flex max-h-[90dvh] w-full flex-col overflow-hidden rounded-t-2xl border border-zinc-200 bg-white shadow-2xl md:rounded-2xl dark:border-zinc-800 dark:bg-[#141414]',
           maxWidthClass
         )}
         onClick={(e) => e.stopPropagation()}
       >
-        {/* Drag handle pill สำหรับมือถือ */}
+        {/* Drag handle สำหรับมือถือ */}
         <div className="flex justify-center pt-2.5 pb-1 md:hidden">
-          <div className="h-1.5 w-10 rounded-full bg-slate-300 dark:bg-slate-700" />
+          <div className="h-1 w-9 rounded-full bg-zinc-300 dark:bg-zinc-700" />
         </div>
 
         {/* Header */}
-        <div className="flex items-start justify-between gap-3 border-b border-slate-100 px-5 pt-2 pb-3.5 md:pt-5 dark:border-slate-800/80">
+        <div className="flex items-start justify-between gap-3 border-b border-zinc-200/80 px-5 pt-2.5 pb-3.5 md:pt-4 dark:border-zinc-800">
           <div className="min-w-0">
+            <h2 className="truncate text-base font-semibold text-zinc-950 dark:text-zinc-50">
+              {title}
+            </h2>
             {subtitle && (
-              <div className="truncate text-xs font-semibold text-slate-500 dark:text-slate-400">
+              <div className="mt-0.5 truncate text-xs text-zinc-500 dark:text-zinc-400">
                 {subtitle}
               </div>
             )}
-            <h2 className="truncate text-lg font-bold text-slate-900 dark:text-slate-50">
-              {title}
-            </h2>
           </div>
 
           <div className="flex shrink-0 items-center gap-2">
@@ -85,21 +85,21 @@ export function BottomSheet({
               type="button"
               onClick={onClose}
               aria-label="ปิดหน้าต่าง"
-              className="flex h-9 w-9 items-center justify-center rounded-full bg-slate-100 text-slate-600 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700"
+              className="flex h-8 w-8 items-center justify-center rounded-lg text-zinc-500 hover:bg-zinc-100 hover:text-zinc-900 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-zinc-100"
             >
-              <X className="h-4 w-4" />
+              <X className="h-4 w-4 stroke-[1.75]" />
             </button>
           </div>
         </div>
 
-        {/* Scrollable Content */}
+        {/* Content */}
         <div className="flex-1 overflow-y-auto overscroll-contain px-5 py-4">
           {children}
         </div>
 
-        {/* Sticky Thumb-Zone Footer */}
+        {/* Footer */}
         {footer && (
-          <div className="pb-safe border-t border-slate-100 bg-slate-50/90 px-5 pt-3.5 dark:border-slate-800/80 dark:bg-[#0f1520]/95">
+          <div className="pb-safe border-t border-zinc-200/80 bg-zinc-50/70 px-5 pt-3.5 dark:border-zinc-800 dark:bg-[#111111]">
             {footer}
           </div>
         )}

@@ -1,9 +1,8 @@
 // ─────────────────────────────────────────────────────────────
-// App.tsx — โครงหลักของแอปติดตามการปล่อยกู้ (Pocket Bank)
-// แยกหน้าที่ชัดเจน: State/API (useLoansApp) + Pure Calc (lib/*) + Pages & Modals
+// App.tsx — โครงหลัก Pocket Bank (Editorial Fintech Design System)
 // ─────────────────────────────────────────────────────────────
 import { useEffect, useMemo, useState } from 'react';
-import { RefreshCw, WifiOff } from 'lucide-react';
+import { RefreshCw } from 'lucide-react';
 import type {
   AppTab,
   CustomerSummary,
@@ -42,7 +41,7 @@ import { StatsPage } from './pages/StatsPage';
 import { TodayPage } from './pages/TodayPage';
 
 export default function App() {
-  const { themeMode, setThemeMode } = useTheme();
+  const { themeMode, setThemeMode, isDark } = useTheme();
   const [activeTab, setActiveTab] = useHashTab();
   const [loansFilter, setLoansFilter] = useState<LoanFilterTab>('active');
 
@@ -65,7 +64,6 @@ export default function App() {
     updateReminderTemplate,
   } = useLoansApp();
 
-  // Modal states
   const [newLoanOpen, setNewLoanOpen] = useState(false);
   const [newLoanPrefill, setNewLoanPrefill] = useState<NewLoanPrefill | null>(null);
   const [withdrawOpen, setWithdrawOpen] = useState(false);
@@ -105,13 +103,11 @@ export default function App() {
     return computeReserveAnalysis(data.loans, data.summary).safeWithdrawable;
   }, [data]);
 
-  // อัปเดตชื่อแท็บตามจำนวนงานทวงด่วน
   useEffect(() => {
     document.title =
-      urgentCount > 0 ? `(${urgentCount}) Pocket Bank · ต้องตามวันนี้` : 'Pocket Bank';
+      urgentCount > 0 ? `(${urgentCount}) Pocket Bank` : 'Pocket Bank';
   }, [urgentCount]);
 
-  // คัดลอกข้อความทวงทันทีในแตะเดียวจากการ์ดหน้าวันนี้
   const handleQuickCopyReminder = async (loan: LoanRecord, withPenalty: boolean) => {
     const est = estimateLoanPenalty(loan, new Date());
     const text = renderReminderMessage(reminderTemplate, loan, {
@@ -120,9 +116,8 @@ export default function App() {
     });
     try {
       await navigator.clipboard.writeText(text);
-      showToast(`คัดลอกข้อความทวง ${loan.name} แล้ว วางใน Messenger ได้เลย`);
+      showToast(`คัดลอกข้อความทวง ${loan.name} แล้ว`);
     } catch {
-      // บนบางอุปกรณ์ถ้าบล็อก clipboard ให้เปิดแผ่นข้อความแทน
       setReminderLoan(loan);
     }
   };
@@ -142,41 +137,42 @@ export default function App() {
     setNewLoanOpen(true);
   };
 
-  // ── Skeleton Loading ──
+  // ── Skeleton Loading (ตามโครงสร้างจริง) ──
   if (loading) {
     return (
-      <div className="mx-auto min-h-dvh max-w-2xl space-y-4 px-4 py-6">
-        <div className="flex items-center justify-between">
-          <div className="h-9 w-36 animate-pulse rounded-xl bg-slate-200 dark:bg-slate-800" />
-          <div className="h-9 w-24 animate-pulse rounded-xl bg-slate-200 dark:bg-slate-800" />
+      <div className="mx-auto min-h-dvh max-w-5xl px-4 py-8 md:px-8">
+        <div className="h-4 w-28 animate-pulse rounded bg-zinc-200 dark:bg-zinc-800" />
+        <div className="mt-2 h-11 w-48 animate-pulse rounded bg-zinc-200 dark:bg-zinc-800" />
+        <div className="mt-6 grid grid-cols-3 gap-4 border-y border-zinc-200 py-4 dark:border-zinc-800">
+          <div className="h-14 animate-pulse rounded bg-zinc-200/70 dark:bg-zinc-800/70" />
+          <div className="h-14 animate-pulse rounded bg-zinc-200/70 dark:bg-zinc-800/70" />
+          <div className="h-14 animate-pulse rounded bg-zinc-200/70 dark:bg-zinc-800/70" />
         </div>
-        <div className="h-44 animate-pulse rounded-3xl bg-white p-5 shadow-2xs dark:bg-[#131a26]" />
-        <div className="h-36 animate-pulse rounded-2xl bg-white dark:bg-[#131a26]" />
-        <div className="h-36 animate-pulse rounded-2xl bg-white dark:bg-[#131a26]" />
+        <div className="mt-8 space-y-3">
+          <div className="h-24 animate-pulse rounded-xl bg-white dark:bg-[#141414]" />
+          <div className="h-24 animate-pulse rounded-xl bg-white dark:bg-[#141414]" />
+        </div>
       </div>
     );
   }
 
-  // ── Error Fallback ──
+  // ── Error State ──
   if (error || !data) {
     return (
       <div className="flex min-h-dvh items-center justify-center p-6">
-        <div className="w-full max-w-sm rounded-3xl border border-slate-200 bg-white p-6 text-center shadow-sm dark:border-slate-800 dark:bg-[#131a26]">
-          <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-2xl bg-rose-500/12 text-rose-600 dark:text-rose-400">
-            <WifiOff className="h-6 w-6" />
-          </div>
-          <h1 className="text-lg font-extrabold text-slate-900 dark:text-white">
+        <div className="w-full max-w-sm rounded-xl border border-zinc-200 bg-white p-6 dark:border-zinc-800 dark:bg-[#141414]">
+          <h1 className="text-base font-semibold text-zinc-950 dark:text-zinc-50">
             เชื่อมต่อข้อมูลไม่สำเร็จ
           </h1>
-          <p className="mt-1 text-xs leading-relaxed text-slate-500 dark:text-slate-400">
-            ไม่สามารถดึงข้อมูลจาก Google Sheets ได้ในขณะนี้ กรุณาตรวจสอบอินเทอร์เน็ตแล้วลองใหม่
+          <p className="mt-1.5 text-xs leading-relaxed text-zinc-500 dark:text-zinc-400">
+            ไม่สามารถดึงข้อมูลจาก Google Sheets ได้ในขณะนี้ กรุณาตรวจสอบอินเทอร์เน็ตแล้วลองใหม่อีกครั้ง
           </p>
           <button
             type="button"
             onClick={() => window.location.reload()}
-            className="mt-5 flex min-h-11 w-full items-center justify-center gap-2 rounded-2xl bg-slate-900 text-sm font-extrabold text-white dark:bg-white dark:text-slate-950"
+            className="mt-5 flex h-9 w-full items-center justify-center gap-2 rounded-lg bg-zinc-950 text-xs font-semibold text-white dark:bg-zinc-100 dark:text-zinc-950"
           >
-            <RefreshCw className="h-4 w-4" />
+            <RefreshCw className="h-3.5 w-3.5" />
             <span>ลองใหม่อีกครั้ง</span>
           </button>
         </div>
@@ -195,23 +191,27 @@ export default function App() {
           setNewLoanPrefill(null);
           setNewLoanOpen(true);
         }}
-        onWithdraw={() => setWithdrawOpen(true)}
-        onRefresh={() => refreshData(false)}
         isSyncing={isSyncing}
         urgentCount={urgentCount}
         activeCount={data.summary.activeCount}
-        lastSynced={lastSynced}
       />
 
       <div className="flex min-w-0 flex-1 flex-col">
         <TopHeader
+          activeTab={activeTab}
+          isDark={isDark}
+          onToggleTheme={() => setThemeMode(isDark ? 'light' : 'dark')}
           isSyncing={isSyncing}
           onRefresh={() => refreshData(false)}
           onWithdraw={() => setWithdrawOpen(true)}
+          onNewLoan={() => {
+            setNewLoanPrefill(null);
+            setNewLoanOpen(true);
+          }}
           lastSynced={lastSynced}
         />
 
-        <main className="pb-nav-safe mx-auto w-full max-w-2xl flex-1 px-4 pt-3.5 md:max-w-4xl md:px-8 md:py-6">
+        <main className="pb-nav-safe mx-auto w-full max-w-6xl flex-1 px-4 pt-6 md:px-8 md:py-8">
           {activeTab === 'today' && (
             <TodayPage
               loans={data.loans}
@@ -281,7 +281,7 @@ export default function App() {
         />
       </div>
 
-      {/* ── Bottom Sheets / Modals ── */}
+      {/* ── Modals / Bottom Sheets ── */}
       <NewLoanSheet
         open={newLoanOpen}
         prefill={newLoanPrefill}
@@ -333,7 +333,7 @@ export default function App() {
         }}
         onCopySuccess={(msg) => showToast(msg, 'success')}
         onCopyError={() =>
-          showToast('คัดลอกอัตโนมัติไม่ได้ กรุณาแตะค้างที่ข้อความเพื่อคัดลอก', 'error')
+          showToast('คัดลอกอัตโนมัติไม่ได้ กรุณาแตะค้างที่ข้อความ', 'error')
         }
         onSaveTemplate={updateReminderTemplate}
       />

@@ -1,8 +1,7 @@
 // ─────────────────────────────────────────────────────────────
-// components/modals/WithdrawSheet.tsx — บันทึกการเบิกเงินสด / ถอนกำไรออก (status: "เบิก")
+// components/modals/WithdrawSheet.tsx — บันทึกการเบิกเงินออก (status: "เบิก")
 // ─────────────────────────────────────────────────────────────
 import { useEffect, useState } from 'react';
-import { Wallet } from 'lucide-react';
 import {
   cn,
   formatBaht,
@@ -57,23 +56,20 @@ export function WithdrawSheet({
     <BottomSheet
       open={open}
       onClose={onClose}
-      subtitle={`เงินสดในบัญชี ${formatBaht(availableCash)} · เบิกปลอดภัย ${formatBaht(safeWithdrawable)}`}
-      title="บันทึกการเบิกเงิน / ถอนกำไร"
+      subtitle={`เงินสด ${formatBaht(availableCash)} · เบิกปลอดภัย ${formatBaht(safeWithdrawable)}`}
+      title="บันทึกการเบิกเงิน"
       footer={
         <button
           type="button"
           disabled={!canSubmit}
           onClick={handleConfirm}
-          className="flex min-h-12 w-full items-center justify-center gap-2 rounded-2xl bg-slate-900 text-sm font-extrabold text-white disabled:opacity-45 dark:bg-white dark:text-slate-950"
+          className="h-10 w-full rounded-lg bg-zinc-950 text-sm font-semibold text-white disabled:opacity-40 dark:bg-zinc-100 dark:text-zinc-950"
         >
-          <Wallet className="h-4 w-4" />
-          <span>
-            {isSubmitting
-              ? 'กำลังบันทึก…'
-              : amount > 0
-                ? `ยืนยันเบิกเงิน ${formatBaht(amount)}`
-                : 'ระบุจำนวนเงินที่เบิก'}
-          </span>
+          {isSubmitting
+            ? 'กำลังบันทึก…'
+            : amount > 0
+              ? `ยืนยันเบิกออก ${formatBaht(amount)}`
+              : 'ระบุจำนวนเงิน'}
         </button>
       }
     >
@@ -81,12 +77,12 @@ export function WithdrawSheet({
         <div>
           <label
             htmlFor="withdraw-amount"
-            className="mb-1.5 block text-xs font-bold text-slate-600 dark:text-slate-300"
+            className="mb-1.5 block text-xs font-medium text-zinc-600 dark:text-zinc-400"
           >
-            จำนวนเงินที่ถอนออกจากบัญชีพอร์ต (บาท)
+            จำนวนเงิน (บาท)
           </label>
-          <div className="flex items-center rounded-2xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 focus-within:border-amber-500 focus-within:bg-white dark:border-slate-700 dark:bg-slate-800">
-            <span className="text-xl font-extrabold text-slate-400">฿</span>
+          <div className="flex h-11 items-center rounded-lg border border-zinc-200 bg-white px-3 focus-within:border-zinc-900 dark:border-zinc-700 dark:bg-[#1f1f1f] dark:focus-within:border-zinc-300">
+            <span className="text-base text-zinc-400">฿</span>
             <input
               id="withdraw-amount"
               type="number"
@@ -96,7 +92,7 @@ export function WithdrawSheet({
               placeholder="0"
               value={amountStr}
               onChange={(e) => setAmountStr(e.target.value)}
-              className="num ml-2 w-full bg-transparent text-2xl font-extrabold text-slate-900 outline-none dark:text-white"
+              className="num ml-2 w-full bg-transparent text-xl font-semibold text-zinc-950 outline-none dark:text-zinc-50"
             />
           </div>
 
@@ -107,10 +103,10 @@ export function WithdrawSheet({
                 type="button"
                 onClick={() => setAmountStr(String(amt))}
                 className={cn(
-                  'num rounded-xl px-3 py-1.5 text-xs font-extrabold',
+                  'num h-7 rounded-md px-2.5 text-xs font-medium',
                   amount === amt
-                    ? 'bg-amber-500 text-slate-950'
-                    : 'border border-slate-200 bg-white text-slate-700 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200'
+                    ? 'bg-zinc-950 text-white dark:bg-zinc-100 dark:text-zinc-950'
+                    : 'border border-zinc-200 bg-white text-zinc-700 hover:bg-zinc-50 dark:border-zinc-800 dark:bg-[#1a1a1a] dark:text-zinc-300'
                 )}
               >
                 {formatBaht(amt)}
@@ -122,17 +118,17 @@ export function WithdrawSheet({
         <div>
           <label
             htmlFor="withdraw-note"
-            className="mb-1.5 block text-xs font-bold text-slate-600 dark:text-slate-300"
+            className="mb-1.5 block text-xs font-medium text-zinc-600 dark:text-zinc-400"
           >
-            รายการ / หมายเหตุ
+            หมายเหตุ
           </label>
           <input
             id="withdraw-note"
             type="text"
             value={note}
             onChange={(e) => setNote(e.target.value)}
-            placeholder="เช่น ตัดเก็บกำไร, ค่าข้าว…"
-            className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm font-semibold outline-none dark:border-slate-700 dark:bg-slate-800"
+            placeholder="เช่น ตัดเก็บกำไร…"
+            className="h-10 w-full rounded-lg border border-zinc-200 bg-white px-3 text-sm outline-none focus:border-zinc-900 dark:border-zinc-700 dark:bg-[#1f1f1f]"
           />
           <div className="mt-2 flex flex-wrap gap-1.5">
             {NOTE_PRESETS.map((item) => (
@@ -140,7 +136,7 @@ export function WithdrawSheet({
                 key={item}
                 type="button"
                 onClick={() => setNote(item)}
-                className="rounded-full bg-slate-100 px-2.5 py-1 text-xs font-semibold text-slate-600 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-300"
+                className="h-7 rounded-md bg-zinc-100 px-2.5 text-xs text-zinc-600 hover:bg-zinc-200/80 dark:bg-zinc-800 dark:text-zinc-300"
               >
                 {item}
               </button>
@@ -148,10 +144,10 @@ export function WithdrawSheet({
           </div>
         </div>
 
-        <div className="flex items-center justify-between">
+        <div className="flex items-center justify-between border-t border-zinc-200/80 pt-3.5 dark:border-zinc-800">
           <label
             htmlFor="withdraw-date"
-            className="text-xs font-bold text-slate-600 dark:text-slate-300"
+            className="text-xs font-medium text-zinc-600 dark:text-zinc-400"
           >
             วันที่เบิก
           </label>
@@ -163,7 +159,7 @@ export function WithdrawSheet({
               const parsed = parseInputDate(e.target.value);
               if (parsed) setDate(parsed);
             }}
-            className="num rounded-xl border border-slate-200 bg-slate-50 px-3 py-1.5 text-sm font-bold dark:border-slate-700 dark:bg-slate-800"
+            className="num h-9 rounded-lg border border-zinc-200 bg-white px-2.5 text-xs font-medium dark:border-zinc-700 dark:bg-[#1f1f1f]"
           />
         </div>
       </form>

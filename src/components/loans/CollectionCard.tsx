@@ -1,12 +1,11 @@
 // ─────────────────────────────────────────────────────────────
-// components/loans/CollectionCard.tsx — การ์ดงานทวงด่วนสำหรับหน้า "วันนี้"
-// กดนิ้วเดียวได้ทันที: คัดลอกข้อความทวง / เปิดแชร์ Messenger / ต่อดอก / ปิดยอด
+// components/loans/CollectionCard.tsx — แถวงานทวงแบบ Ledger Triage (สไตล์ Linear / Stripe)
+// ตัดกล่องสีซ้อนกล่องและ Avatar ตัวอักษรออกทั้งหมด เน้นตัวเลขคมชัดและปุ่มนิ้วเดียว
 // ─────────────────────────────────────────────────────────────
-import { Check, Copy, MessageCircle, RefreshCw, Send } from 'lucide-react';
+import { Copy, Send } from 'lucide-react';
 import type { LoanRecord } from '../../types/loan';
 import { cn, formatBaht, formatThaiShortDate } from '../../lib/format';
 import { estimateLoanPenalty } from '../../lib/loanCalc';
-import { Badge } from '../ui/StatusBadge';
 
 interface CollectionCardProps {
   loan: LoanRecord;
@@ -32,21 +31,12 @@ export function CollectionCard({
   const closeAmount = loan.principal + loan.expectedInterest + suggestedPen;
   const renewAmount = loan.expectedInterest + suggestedPen;
   const isBreakEven = loan.historicalRenewalInterest >= loan.principal && loan.principal > 0;
-  const isUrgentRed = loan.isOverdue || penEst.type === 'daily';
+  const isOverdue = loan.isOverdue || penEst.type === 'daily';
   const isLateHour = penEst.type === 'hourly';
 
   return (
-    <div
-      className={cn(
-        'overflow-hidden rounded-2xl border bg-white p-4 shadow-2xs transition-shadow dark:bg-[#131a26]',
-        isUrgentRed
-          ? 'border-rose-300 ring-1 ring-rose-500/15 dark:border-rose-500/40'
-          : isLateHour
-            ? 'border-amber-300 ring-1 ring-amber-500/15 dark:border-amber-500/40'
-            : 'border-slate-200/90 dark:border-slate-800'
-      )}
-    >
-      {/* Top Row: Borrower Info + Status */}
+    <div className="px-4 py-4 transition-colors hover:bg-zinc-50/60 sm:px-5 dark:hover:bg-white/[0.02]">
+      {/* บรรทัดบน: ชื่อผู้กู้ + รายละเอียดสัญญา | ตัวเลขยอดปิด & ยอดต่อดอก */}
       <div
         role="button"
         tabIndex={0}
@@ -57,132 +47,118 @@ export function CollectionCard({
             onSelectDetail(loan);
           }
         }}
-        className="flex items-start justify-between gap-2"
+        className="flex items-start justify-between gap-4"
       >
-        <div className="flex min-w-0 items-center gap-3">
-          <div
-            className={cn(
-              'flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl text-base font-extrabold',
-              isUrgentRed
-                ? 'bg-rose-500/15 text-rose-700 dark:bg-rose-500/20 dark:text-rose-300'
-                : 'bg-amber-500/15 text-amber-800 dark:bg-amber-500/20 dark:text-amber-300'
-            )}
-          >
-            {loan.name.charAt(0).toUpperCase()}
-          </div>
-          <div className="min-w-0">
-            <div className="flex flex-wrap items-center gap-1.5">
-              <h3 className="truncate text-base font-extrabold text-slate-900 dark:text-white">
-                {loan.name}
-              </h3>
-              <span className="num text-xs font-semibold text-slate-400 dark:text-slate-500">
-                {loan.id}
-              </span>
-            </div>
-            <div className="mt-0.5 flex flex-wrap items-center gap-1.5 text-xs text-slate-500 dark:text-slate-400">
-              <span>
-                ต้น {formatBaht(loan.principal)} · {loan.daysBorrowed} วัน ({loan.interestRate}%)
-              </span>
-              {loan.historicalRenewalCount > 0 && (
-                <span className="font-semibold text-indigo-600 dark:text-indigo-400">
-                  · ต่อมา {loan.historicalRenewalCount} รอบ
-                  {isBreakEven ? ' (คุ้มต้นแล้ว)' : ''}
-                </span>
+        <div className="min-w-0">
+          <div className="flex flex-wrap items-center gap-2">
+            <span
+              className={cn(
+                'h-2 w-2 shrink-0 rounded-full',
+                isOverdue ? 'bg-red-500' : 'bg-amber-500'
               )}
-            </div>
+            />
+            <h3 className="truncate text-base font-semibold text-zinc-950 dark:text-zinc-50">
+              {loan.name}
+            </h3>
+            <span className="num text-xs text-zinc-400 dark:text-zinc-500">{loan.id}</span>
+            {isOverdue ? (
+              <span className="text-xs font-medium text-red-600 dark:text-red-400">
+                เลย {penEst.daysLate || loan.daysLate} วัน
+              </span>
+            ) : isLateHour ? (
+              <span className="text-xs font-medium text-amber-700 dark:text-amber-400">
+                เลย 16:00 ({penEst.hoursLate} ชม.)
+              </span>
+            ) : null}
+          </div>
+
+          <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-0.5 pl-4 text-xs text-zinc-500 dark:text-zinc-400">
+            <span className="num">ต้น {formatBaht(loan.principal)}</span>
+            <span>·</span>
+            <span>
+              {loan.daysBorrowed} วัน ({loan.interestRate}%)
+            </span>
+            {loan.historicalRenewalCount > 0 && (
+              <>
+                <span>·</span>
+                <span>
+                  ต่อมา {loan.historicalRenewalCount} รอบ
+                  {isBreakEven ? ' (คุ้มต้น)' : ''}
+                </span>
+              </>
+            )}
+            {suggestedPen > 0 && (
+              <>
+                <span>·</span>
+                <span
+                  className={cn(
+                    'num font-medium',
+                    isOverdue
+                      ? 'text-red-600 dark:text-red-400'
+                      : 'text-amber-700 dark:text-amber-400'
+                  )}
+                >
+                  รวมปรับ +{formatBaht(suggestedPen)}
+                </span>
+              </>
+            )}
           </div>
         </div>
 
+        {/* ตัวเลขขวา: ยอดปิด (เด่น) + ยอดต่อดอก (รอง) */}
         <div className="shrink-0 text-right">
-          {isUrgentRed ? (
-            <Badge tone="rose">เลย {penEst.daysLate || loan.daysLate} วัน</Badge>
-          ) : isLateHour ? (
-            <Badge tone="amber">เลย 16:00 ({penEst.hoursLate} ชม.)</Badge>
-          ) : (
-            <Badge tone="amber">ครบ {formatThaiShortDate(loan.dueDate)}</Badge>
-          )}
-        </div>
-      </div>
-
-      {/* Penalty Alert Strip (แสดงอัตโนมัติเมื่อหลัง 16:00 หรือข้ามวัน) */}
-      {suggestedPen > 0 && (
-        <div
-          className={cn(
-            'mt-3 flex items-center justify-between rounded-xl px-3 py-1.5 text-xs font-semibold',
-            isUrgentRed
-              ? 'bg-rose-50 text-rose-700 dark:bg-rose-500/12 dark:text-rose-300'
-              : 'bg-amber-50 text-amber-800 dark:bg-amber-500/12 dark:text-amber-300'
-          )}
-        >
-          <span>{penEst.label}</span>
-          <span className="num font-bold">+{formatBaht(suggestedPen)}</span>
-        </div>
-      )}
-
-      {/* 2 Clear Numbers: ปิดยอด vs ต่อดอก */}
-      <div className="mt-3 grid grid-cols-2 gap-2">
-        <div className="rounded-xl bg-slate-50 px-3 py-2 dark:bg-slate-800/50">
-          <div className="text-[11px] font-semibold text-slate-500 dark:text-slate-400">
-            ยอดปิดบัญชี {suggestedPen > 0 ? '(รวมปรับ)' : ''}
-          </div>
-          <div className="num mt-0.5 text-lg font-extrabold text-slate-900 dark:text-white">
+          <div className="num text-lg font-semibold text-zinc-950 dark:text-zinc-50">
             {formatBaht(closeAmount)}
           </div>
-        </div>
-
-        <div className="rounded-xl bg-indigo-50/70 px-3 py-2 dark:bg-indigo-500/10">
-          <div className="text-[11px] font-semibold text-indigo-700 dark:text-indigo-300">
-            ยอดต่อดอก {suggestedPen > 0 ? '(รวมปรับ)' : ''}
-          </div>
-          <div className="num mt-0.5 text-lg font-extrabold text-indigo-700 dark:text-indigo-300">
-            {formatBaht(renewAmount)}
+          <div className="num mt-0.5 text-xs text-zinc-500 dark:text-zinc-400">
+            ต่อดอก {formatBaht(renewAmount)}
           </div>
         </div>
       </div>
 
-      {/* One-Thumb Action Buttons */}
-      <div className="mt-3 grid grid-cols-12 gap-2">
+      {/* บรรทัดล่าง: ปุ่มสั่งการนิ้วเดียว คุมโทน Monochrome (Outline → Soft → Solid Ink) */}
+      <div className="mt-3.5 flex items-center gap-2 pl-4">
         <button
           type="button"
           onClick={() => onQuickCopy(loan, suggestedPen > 0)}
-          className="col-span-4 flex min-h-11 items-center justify-center gap-1.5 rounded-xl border border-slate-200 bg-white px-2 text-xs font-bold text-slate-800 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
+          className="flex h-9 flex-1 items-center justify-center gap-1.5 rounded-lg border border-zinc-200 bg-white px-3 text-xs font-medium text-zinc-700 hover:bg-zinc-50 sm:flex-none dark:border-zinc-800 dark:bg-[#1a1a1a] dark:text-zinc-300 dark:hover:bg-zinc-800"
         >
-          <Copy className="h-3.5 w-3.5 shrink-0" />
+          <Copy className="h-3.5 w-3.5 stroke-[1.75]" />
           <span>คัดลอกทวง</span>
         </button>
 
         <button
           type="button"
           onClick={() => onOpenReminder(loan)}
-          aria-label={`แชร์ข้อความทวง ${loan.name} ไป Messenger`}
-          className="col-span-2 flex min-h-11 items-center justify-center rounded-xl bg-[#0866FF]/12 text-[#0866FF] hover:bg-[#0866FF]/20 dark:bg-[#0866FF]/20 dark:text-blue-300"
+          aria-label={`เปิดข้อความและแชร์ให้ ${loan.name}`}
+          className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-zinc-200 bg-white text-zinc-600 hover:bg-zinc-50 dark:border-zinc-800 dark:bg-[#1a1a1a] dark:text-zinc-300 dark:hover:bg-zinc-800"
         >
-          <Send className="h-4 w-4" />
+          <Send className="h-3.5 w-3.5 stroke-[1.75]" />
         </button>
+
+        <div className="hidden flex-1 sm:block" />
 
         <button
           type="button"
           onClick={() => onQuickRenew(loan)}
-          className="col-span-3 flex min-h-11 items-center justify-center gap-1 rounded-xl bg-indigo-600/12 px-2 text-xs font-bold text-indigo-700 hover:bg-indigo-600/20 dark:bg-indigo-500/20 dark:text-indigo-200"
+          className="flex h-9 flex-1 items-center justify-center rounded-lg bg-zinc-100 px-3.5 text-xs font-medium text-zinc-900 hover:bg-zinc-200/80 sm:flex-none dark:bg-zinc-800 dark:text-zinc-100 dark:hover:bg-zinc-700"
         >
-          <RefreshCw className="h-3.5 w-3.5 shrink-0" />
-          <span>ต่อดอก</span>
+          ต่อดอก
         </button>
 
         <button
           type="button"
           onClick={() => onQuickPay(loan)}
-          className="col-span-3 flex min-h-11 items-center justify-center gap-1 rounded-xl bg-emerald-600 px-2 text-xs font-bold text-white shadow-xs hover:bg-emerald-500 dark:bg-emerald-500 dark:text-slate-950"
+          className="flex h-9 flex-1 items-center justify-center rounded-lg bg-zinc-950 px-4 text-xs font-semibold text-white hover:bg-zinc-800 sm:flex-none dark:bg-zinc-100 dark:text-zinc-950 dark:hover:bg-zinc-200"
         >
-          <Check className="h-4 w-4 shrink-0 stroke-[2.5]" />
-          <span>ปิดยอด</span>
+          ปิดยอด
         </button>
       </div>
     </div>
   );
 }
 
-/** การ์ดขนาดกะทัดรัดสำหรับรายการครบกำหนดพรุ่งนี้ / ล่วงหน้า */
+/** แถวรายการล่วงหน้าแบบกระชับ */
 export function UpcomingCompactCard({
   loan,
   onSelect,
@@ -203,26 +179,27 @@ export function UpcomingCompactCard({
           onSelect(loan);
         }
       }}
-      className="flex items-center justify-between gap-3 rounded-2xl border border-slate-200/80 bg-white px-3.5 py-3 dark:border-slate-800 dark:bg-[#131a26]"
+      className="flex items-center justify-between gap-3 px-4 py-3 transition-colors hover:bg-zinc-50/70 dark:hover:bg-white/[0.02]"
     >
       <div className="min-w-0">
         <div className="flex items-center gap-2">
-          <span className="truncate text-sm font-bold text-slate-900 dark:text-white">
+          <span className="truncate text-sm font-medium text-zinc-950 dark:text-zinc-100">
             {loan.name}
           </span>
-          <span className="num text-[11px] text-slate-400">{loan.id}</span>
+          <span className="num text-xs text-zinc-400">{loan.id}</span>
         </div>
-        <div className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">
-          ครบ {formatThaiShortDate(loan.dueDate, true)} · ต่อดอก {formatBaht(loan.expectedInterest)}
+        <div className="mt-0.5 text-xs text-zinc-500 dark:text-zinc-400">
+          ครบ {formatThaiShortDate(loan.dueDate, true)} · ต่อดอก{' '}
+          <span className="num">{formatBaht(loan.expectedInterest)}</span>
         </div>
       </div>
 
-      <div className="flex shrink-0 items-center gap-2.5">
+      <div className="flex shrink-0 items-center gap-3">
         <div className="text-right">
-          <div className="num text-sm font-extrabold text-slate-900 dark:text-white">
+          <div className="num text-sm font-semibold text-zinc-950 dark:text-zinc-100">
             {formatBaht(loan.totalExpected)}
           </div>
-          <div className="text-[11px] text-slate-400">ต้น {formatBaht(loan.principal)}</div>
+          <div className="num text-xs text-zinc-400">ต้น {formatBaht(loan.principal)}</div>
         </div>
         <button
           type="button"
@@ -231,9 +208,9 @@ export function UpcomingCompactCard({
             onOpenReminder(loan);
           }}
           aria-label={`ข้อความทวง ${loan.name}`}
-          className="flex h-9 w-9 items-center justify-center rounded-xl bg-slate-100 text-slate-600 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-300"
+          className="flex h-8 w-8 items-center justify-center rounded-lg border border-zinc-200 text-zinc-500 hover:bg-zinc-100 hover:text-zinc-900 dark:border-zinc-800 dark:text-zinc-400 dark:hover:bg-zinc-800"
         >
-          <MessageCircle className="h-4 w-4" />
+          <Send className="h-3.5 w-3.5 stroke-[1.75]" />
         </button>
       </div>
     </div>

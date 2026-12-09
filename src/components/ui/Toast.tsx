@@ -1,7 +1,6 @@
 // ─────────────────────────────────────────────────────────────
-// components/ui/Toast.tsx — แถบแจ้งเตือนสถานะการทำงานมุมบนจอ (ไม่บังปุ่มนิ้วโป้งด้านล่าง)
+// components/ui/Toast.tsx — แจ้งเตือนมินิมอลโทน Monochrome (สไตล์ Linear / Sonner)
 // ─────────────────────────────────────────────────────────────
-import { AlertCircle, CheckCircle2 } from 'lucide-react';
 import type { ToastState } from '../../hooks/useLoansApp';
 import { cn } from '../../lib/format';
 
@@ -16,17 +15,13 @@ export function Toast({ toast }: { toast: ToastState | null }) {
       aria-live="polite"
       className="pt-safe pointer-events-none fixed inset-x-0 top-3 z-[100] flex justify-center px-4"
     >
-      <div
-        className={cn(
-          'pointer-events-auto flex max-w-md items-center gap-2.5 rounded-2xl px-4 py-3 text-sm font-semibold text-white shadow-xl ring-1 ring-white/15',
-          isSuccess ? 'bg-emerald-600 dark:bg-emerald-500 dark:text-slate-950' : 'bg-rose-600'
-        )}
-      >
-        {isSuccess ? (
-          <CheckCircle2 className="h-4 w-4 shrink-0" />
-        ) : (
-          <AlertCircle className="h-4 w-4 shrink-0" />
-        )}
+      <div className="pointer-events-auto flex max-w-md items-center gap-2.5 rounded-xl border border-zinc-800 bg-zinc-950 px-4 py-2.5 text-sm font-medium text-zinc-50 shadow-lg dark:border-zinc-200 dark:bg-zinc-100 dark:text-zinc-950">
+        <span
+          className={cn(
+            'h-2 w-2 shrink-0 rounded-full',
+            isSuccess ? 'bg-emerald-400 dark:bg-emerald-600' : 'bg-red-500'
+          )}
+        />
         <span className="leading-snug">{toast.text}</span>
       </div>
     </div>

@@ -1,41 +1,51 @@
 // ─────────────────────────────────────────────────────────────
-// components/ui/StatusBadge.tsx — ป้ายสถานะสัญญาและระดับลูกค้า
+// components/ui/StatusBadge.tsx — ป้ายสถานะแบบมินิมอลพร้อมจุดสีสื่อความหมาย (Dot Indicator)
 // ─────────────────────────────────────────────────────────────
 import type { CustomerSummary, LoanRecord } from '../../types/loan';
 import { cn, diffCalendarDays, parseSheetDate, startOfDay } from '../../lib/format';
 
-export type BadgeTone = 'emerald' | 'amber' | 'rose' | 'violet' | 'slate';
+export type BadgeTone = 'emerald' | 'amber' | 'rose' | 'neutral';
 
-const TONE_CLASSES: Record<BadgeTone, string> = {
-  emerald:
-    'bg-emerald-500/12 text-emerald-700 ring-1 ring-emerald-500/25 dark:bg-emerald-500/15 dark:text-emerald-300 dark:ring-emerald-400/25',
-  amber:
-    'bg-amber-500/15 text-amber-800 ring-1 ring-amber-500/30 dark:bg-amber-500/15 dark:text-amber-300 dark:ring-amber-400/25',
-  rose:
-    'bg-rose-500/12 text-rose-700 ring-1 ring-rose-500/25 dark:bg-rose-500/18 dark:text-rose-300 dark:ring-rose-400/30',
-  violet:
-    'bg-indigo-500/12 text-indigo-700 ring-1 ring-indigo-500/25 dark:bg-indigo-500/18 dark:text-indigo-300 dark:ring-indigo-400/30',
-  slate:
-    'bg-slate-500/10 text-slate-700 ring-1 ring-slate-500/20 dark:bg-slate-700/50 dark:text-slate-300 dark:ring-slate-600',
+const TONE_STYLES: Record<BadgeTone, { pill: string; dot: string }> = {
+  emerald: {
+    pill: 'bg-emerald-500/10 text-emerald-700 dark:bg-emerald-500/12 dark:text-emerald-400',
+    dot: 'bg-emerald-500',
+  },
+  amber: {
+    pill: 'bg-amber-500/10 text-amber-800 dark:bg-amber-500/12 dark:text-amber-300',
+    dot: 'bg-amber-500',
+  },
+  rose: {
+    pill: 'bg-red-500/10 text-red-700 dark:bg-red-500/14 dark:text-red-400',
+    dot: 'bg-red-500',
+  },
+  neutral: {
+    pill: 'bg-zinc-100 text-zinc-600 dark:bg-zinc-800/90 dark:text-zinc-300',
+    dot: 'bg-zinc-400 dark:bg-zinc-500',
+  },
 };
 
 export function Badge({
-  tone = 'slate',
+  tone = 'neutral',
+  showDot = true,
   children,
   className,
 }: {
   tone?: BadgeTone;
+  showDot?: boolean;
   children: React.ReactNode;
   className?: string;
 }) {
+  const s = TONE_STYLES[tone];
   return (
     <span
       className={cn(
-        'inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[11px] font-bold whitespace-nowrap',
-        TONE_CLASSES[tone],
+        'inline-flex items-center gap-1.5 rounded-md px-2 py-0.5 text-xs font-medium whitespace-nowrap',
+        s.pill,
         className
       )}
     >
+      {showDot && <span className={cn('h-1.5 w-1.5 shrink-0 rounded-full', s.dot)} />}
       {children}
     </span>
   );
@@ -47,20 +57,20 @@ export function getLoanBadgeMeta(
 ): { label: string; tone: BadgeTone } {
   if (loan.isScam) return { label: 'โดนบิด', tone: 'rose' };
   if (loan.isPaid) return { label: 'ชำระแล้ว', tone: 'emerald' };
-  if (loan.isRenewed) return { label: 'ต่อดอก', tone: 'violet' };
-  if (loan.isWithdrawn) return { label: 'เบิกเงิน', tone: 'amber' };
+  if (loan.isRenewed) return { label: 'ต่อดอก', tone: 'neutral' };
+  if (loan.isWithdrawn) return { label: 'เบิกออก', tone: 'neutral' };
   if (loan.isOverdue) {
-    return { label: `เลยกำหนด ${loan.daysLate} วัน`, tone: 'rose' };
+    return { label: `เลย ${loan.daysLate} วัน`, tone: 'rose' };
   }
 
   const due = parseSheetDate(loan.dueDate);
   if (due) {
     const diff = diffCalendarDays(due, startOfDay(now));
     if (diff === 0) return { label: 'ครบวันนี้', tone: 'amber' };
-    if (diff === 1) return { label: 'ครบพรุ่งนี้', tone: 'violet' };
-    if (diff > 1) return { label: `อีก ${diff} วัน`, tone: 'slate' };
+    if (diff === 1) return { label: 'พรุ่งนี้', tone: 'neutral' };
+    if (diff > 1) return { label: `อีก ${diff} วัน`, tone: 'neutral' };
   }
-  return { label: 'ยังไม่ชำระ', tone: 'slate' };
+  return { label: 'กำลังกู้', tone: 'neutral' };
 }
 
 export function LoanStatusBadge({ loan }: { loan: LoanRecord }) {
@@ -69,8 +79,8 @@ export function LoanStatusBadge({ loan }: { loan: LoanRecord }) {
 }
 
 export function CustomerTierBadge({ tier }: { tier: CustomerSummary['tier'] }) {
-  if (tier === 'blacklist') return <Badge tone="rose">เคยบิด!</Badge>;
-  if (tier === 'vip') return <Badge tone="emerald">ลูกค้าประจำ VIP</Badge>;
-  if (tier === 'regular') return <Badge tone="violet">ลูกค้าคุ้นเคย</Badge>;
-  return <Badge tone="slate">ลูกค้าใหม่</Badge>;
+  if (tier === 'blacklist') return <Badge tone="rose">เคยบิด</Badge>;
+  if (tier === 'vip') return <Badge tone="emerald">ลูกค้าประจำ</Badge>;
+  if (tier === 'regular') return <Badge tone="neutral" showDot={false}>คุ้นเคย</Badge>;
+  return <Badge tone="neutral" showDot={false}>รายใหม่</Badge>;
 }

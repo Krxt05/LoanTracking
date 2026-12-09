@@ -1,5 +1,5 @@
 // ─────────────────────────────────────────────────────────────
-// components/charts/PortfolioChart.tsx — กราฟ SVG การเติบโตของพอร์ต (0 KB external lib)
+// components/charts/PortfolioChart.tsx — กราฟพอร์ตสุทธิสไตล์ Editorial Fintech (Monochrome Stroke)
 // ─────────────────────────────────────────────────────────────
 import { useMemo, useState } from 'react';
 import type { PortfolioPoint } from '../../lib/analytics';
@@ -26,17 +26,17 @@ export function PortfolioChart({ series, initialCapital }: PortfolioChartProps) 
 
   if (pts.length < 2) {
     return (
-      <div className="flex h-40 items-center justify-center text-xs text-slate-400">
+      <div className="flex h-44 items-center justify-center text-xs text-zinc-400">
         ข้อมูลยังไม่เพียงพอสำหรับแสดงกราฟ
       </div>
     );
   }
 
-  const W = 560;
-  const H = 185;
-  const padL = 10;
-  const padR = 46;
-  const padT = 14;
+  const W = 540;
+  const H = 180;
+  const padL = 6;
+  const padR = 44;
+  const padT = 12;
   const padB = 24;
   const cW = W - padL - padR;
   const cH = H - padT - padB;
@@ -60,12 +60,10 @@ export function PortfolioChart({ series, initialCapital }: PortfolioChartProps) 
     if (p.portfolio !== undefined) {
       if (firstHistIdx === -1) firstHistIdx = i;
       lastHistIdx = i;
-      const cmd = histPath === '' ? 'M' : 'L';
-      histPath += `${cmd}${toX(i).toFixed(1)},${toY(p.portfolio).toFixed(1)} `;
+      histPath += `${histPath === '' ? 'M' : 'L'}${toX(i).toFixed(1)},${toY(p.portfolio).toFixed(1)} `;
     }
     if (p.forecast !== undefined) {
-      const cmd = fcPath === '' ? 'M' : 'L';
-      fcPath += `${cmd}${toX(i).toFixed(1)},${toY(p.forecast).toFixed(1)} `;
+      fcPath += `${fcPath === '' ? 'M' : 'L'}${toX(i).toFixed(1)},${toY(p.forecast).toFixed(1)} `;
     }
   });
 
@@ -82,43 +80,38 @@ export function PortfolioChart({ series, initialCapital }: PortfolioChartProps) 
 
   return (
     <div>
-      <div className="mb-3 flex items-center justify-between gap-2">
+      <div className="mb-4 flex items-start justify-between gap-2">
         <div>
-          <div className="text-xs font-bold text-slate-500 dark:text-slate-400">
-            มูลค่าพอร์ตสุทธิ & แนวโน้มดอกรอเก็บ
-          </div>
+          <h3 className="text-sm font-semibold text-zinc-950 dark:text-zinc-50">
+            มูลค่าพอร์ตสุทธิ
+          </h3>
           {selected ? (
             <div className="mt-0.5 flex flex-wrap items-center gap-2 text-xs">
-              <span className="num text-base font-extrabold text-slate-900 dark:text-white">
+              <span className="num font-semibold text-zinc-950 dark:text-zinc-50">
                 {formatBaht(selectedVal)}
               </span>
-              <span className="text-slate-500 dark:text-slate-400">
-                ({selected.isForecast ? `คาดการณ์ ${selected.label}` : `วันที่ ${selected.label}`})
+              <span className="text-zinc-500">
+                {selected.isForecast ? `คาดการณ์ ${selected.label}` : selected.label}
               </span>
               {selected.earned > 0 && (
-                <span className="num font-bold text-emerald-600 dark:text-emerald-400">
+                <span className="num text-emerald-700 dark:text-emerald-400">
                   +{formatBaht(selected.earned)}
                 </span>
               )}
               {selected.scam > 0 && (
-                <span className="num font-bold text-rose-600 dark:text-rose-400">
-                  บิด −{formatBaht(selected.scam)}
-                </span>
-              )}
-              {selected.withdrawn > 0 && (
-                <span className="num font-bold text-amber-600 dark:text-amber-400">
-                  เบิก −{formatBaht(selected.withdrawn)}
+                <span className="num text-red-600 dark:text-red-400">
+                  −{formatBaht(selected.scam)}
                 </span>
               )}
             </div>
           ) : (
-            <div className="mt-0.5 text-[11px] text-slate-400">
-              แตะบนกราฟเพื่อดูยอดรายวัน (เส้นประ = คาดการณ์จากสัญญาที่ยังไม่ครบ)
-            </div>
+            <p className="mt-0.5 text-xs text-zinc-500 dark:text-zinc-400">
+              แตะบนกราฟเพื่อดูยอดรายวัน · เส้นประคือคาดการณ์
+            </p>
           )}
         </div>
 
-        <div className="flex shrink-0 gap-1 rounded-xl bg-slate-100 p-1 dark:bg-slate-800">
+        <div className="flex shrink-0 gap-0.5 rounded-lg bg-zinc-100 p-0.5 dark:bg-zinc-800">
           {(['1M', '3M', 'ALL'] as Timeframe[]).map((tf) => (
             <button
               key={tf}
@@ -128,13 +121,13 @@ export function PortfolioChart({ series, initialCapital }: PortfolioChartProps) 
                 setActiveIdx(null);
               }}
               className={cn(
-                'rounded-lg px-2.5 py-1 text-[11px] font-bold',
+                'rounded-md px-2 py-1 text-xs font-medium',
                 timeframe === tf
-                  ? 'bg-white text-slate-900 shadow-2xs dark:bg-slate-700 dark:text-white'
-                  : 'text-slate-500 dark:text-slate-400'
+                  ? 'bg-white text-zinc-950 shadow-2xs dark:bg-zinc-700 dark:text-white'
+                  : 'text-zinc-500 dark:text-zinc-400'
               )}
             >
-              {tf === '1M' ? '1 เดือน' : tf === '3M' ? '3 เดือน' : 'ทั้งหมด'}
+              {tf === '1M' ? '1ด' : tf === '3M' ? '3ด' : 'ทั้งหมด'}
             </button>
           ))}
         </div>
@@ -142,7 +135,7 @@ export function PortfolioChart({ series, initialCapital }: PortfolioChartProps) 
 
       <svg
         viewBox={`0 0 ${W} ${H}`}
-        className="h-44 w-full select-none overflow-visible"
+        className="h-44 w-full select-none overflow-visible text-zinc-950 dark:text-zinc-100"
         onClick={(e) => {
           const rect = e.currentTarget.getBoundingClientRect();
           const relX = ((e.clientX - rect.left) / rect.width) * W;
@@ -152,13 +145,12 @@ export function PortfolioChart({ series, initialCapital }: PortfolioChartProps) 
         }}
       >
         <defs>
-          <linearGradient id="pf-area-grad" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stopColor="#10b981" stopOpacity="0.28" />
-            <stop offset="100%" stopColor="#10b981" stopOpacity="0.0" />
+          <linearGradient id="pf-mono-grad" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stopColor="currentColor" stopOpacity="0.10" />
+            <stop offset="100%" stopColor="currentColor" stopOpacity="0.0" />
           </linearGradient>
         </defs>
 
-        {/* Grid lines & Y-Axis */}
         {yTicks.map((v, i) => {
           const y = toY(v);
           return (
@@ -169,14 +161,13 @@ export function PortfolioChart({ series, initialCapital }: PortfolioChartProps) 
                 x2={W - padR}
                 y2={y}
                 stroke="currentColor"
-                className="text-slate-200 dark:text-slate-800"
-                strokeDasharray="3 4"
+                strokeOpacity="0.08"
               />
               <text
-                x={W - padR + 6}
+                x={W - padR + 8}
                 y={y + 3.5}
-                fontSize="10"
-                className="num fill-slate-400 dark:fill-slate-500"
+                fontSize="11"
+                className="num fill-zinc-400 dark:fill-zinc-500"
               >
                 {fmtAxis(v)}
               </text>
@@ -184,25 +175,14 @@ export function PortfolioChart({ series, initialCapital }: PortfolioChartProps) 
           );
         })}
 
-        {/* เส้นทุนตั้งต้น */}
-        <line
-          x1={padL}
-          y1={toY(initialCapital)}
-          x2={W - padR}
-          y2={toY(initialCapital)}
-          stroke="#94a3b8"
-          strokeOpacity="0.45"
-          strokeDasharray="2 3"
-        />
-
-        {fillPath && <path d={fillPath} fill="url(#pf-area-grad)" />}
+        {fillPath && <path d={fillPath} fill="url(#pf-mono-grad)" />}
 
         {histPath && (
           <path
             d={histPath}
             fill="none"
-            stroke="#10b981"
-            strokeWidth="2.6"
+            stroke="currentColor"
+            strokeWidth="1.8"
             strokeLinejoin="round"
             strokeLinecap="round"
           />
@@ -212,15 +192,14 @@ export function PortfolioChart({ series, initialCapital }: PortfolioChartProps) 
           <path
             d={fcPath}
             fill="none"
-            stroke="#10b981"
-            strokeWidth="2"
-            strokeDasharray="5 4"
-            strokeOpacity="0.55"
+            stroke="currentColor"
+            strokeWidth="1.5"
+            strokeDasharray="4 4"
+            strokeOpacity="0.4"
             strokeLinejoin="round"
           />
         )}
 
-        {/* X labels */}
         {pts.map((p, i) => {
           const step = Math.max(1, Math.ceil(pts.length / 6));
           if (i % step !== 0 && i !== pts.length - 1) return null;
@@ -230,15 +209,14 @@ export function PortfolioChart({ series, initialCapital }: PortfolioChartProps) 
               x={toX(i)}
               y={H - 4}
               textAnchor="middle"
-              fontSize="10"
-              className="num fill-slate-400 dark:fill-slate-500"
+              fontSize="11"
+              className="num fill-zinc-400 dark:fill-zinc-500"
             >
               {p.label}
             </text>
           );
         })}
 
-        {/* Active crosshair */}
         {activeIdx !== null && pts[activeIdx] && (
           <g>
             <line
@@ -246,17 +224,16 @@ export function PortfolioChart({ series, initialCapital }: PortfolioChartProps) 
               y1={padT}
               x2={toX(activeIdx)}
               y2={padT + cH}
-              stroke="#10b981"
+              stroke="currentColor"
+              strokeOpacity="0.25"
               strokeWidth="1"
-              strokeDasharray="3 3"
+              strokeDasharray="2 2"
             />
             <circle
               cx={toX(activeIdx)}
               cy={toY(selectedVal)}
-              r="5.5"
-              fill="#10b981"
-              stroke="#ffffff"
-              strokeWidth="2"
+              r="4"
+              fill="currentColor"
             />
           </g>
         )}

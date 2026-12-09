@@ -1,9 +1,8 @@
 // ─────────────────────────────────────────────────────────────
-// components/modals/NewLoanSheet.tsx — สร้างรายการปล่อยกู้ใหม่ใน 5 วินาทีด้วยนิ้วเดียว
-// สูตรมาตรฐาน: 3 วัน (15%) / 5 วัน (25%) / 7 วัน (35%) + ปุ่มลัดลูกค้าเก่า
+// components/modals/NewLoanSheet.tsx — ฟอร์มปล่อยกู้ใหม่ (เรียบ คม กดไวด้วยนิ้วเดียว)
 // ─────────────────────────────────────────────────────────────
 import { useEffect, useMemo, useState } from 'react';
-import { AlertTriangle, ChevronDown, Plus } from 'lucide-react';
+import { ChevronDown } from 'lucide-react';
 import type { CustomerSummary } from '../../types/loan';
 import {
   addDays,
@@ -36,26 +35,10 @@ interface NewLoanSheetProps {
   availableCash: number;
   isSubmitting: boolean;
   onClose: () => void;
-  onCreate: (input: {
-    name: string;
-    principal: number;
-    borrowDate: Date;
-    dueDate: Date;
-    daysBorrowed: number;
-    interestRate: number;
-    note?: string;
-  }) => Promise<boolean>;
+  onCreate: (input: { name: string; principal: number; borrowDate: Date; dueDate: Date; daysBorrowed: number; interestRate: number; note?: string }) => Promise<boolean>;
 }
 
-export function NewLoanSheet({
-  open,
-  prefill,
-  customers,
-  availableCash,
-  isSubmitting,
-  onClose,
-  onCreate,
-}: NewLoanSheetProps) {
+export function NewLoanSheet({ open, prefill, customers, availableCash, isSubmitting, onClose, onCreate }: NewLoanSheetProps) {
   const [name, setName] = useState('');
   const [principalStr, setPrincipalStr] = useState('1000');
   const [daysBorrowed, setDaysBorrowed] = useState(7);
@@ -133,34 +116,31 @@ export function NewLoanSheet({
     <BottomSheet
       open={open}
       onClose={onClose}
-      subtitle={`เงินสดพร้อมปล่อยในบัญชี ${formatBaht(availableCash)}`}
+      subtitle={`เงินสดในบัญชี ${formatBaht(availableCash)}`}
       title="ปล่อยกู้รายการใหม่"
       footer={
         <button
           type="button"
           disabled={!canSubmit}
           onClick={handleSubmit}
-          className="flex min-h-13 w-full items-center justify-center gap-2 rounded-2xl bg-emerald-600 text-base font-extrabold text-white shadow-md shadow-emerald-600/25 hover:bg-emerald-500 disabled:opacity-45 dark:bg-emerald-500 dark:text-slate-950"
+          className="flex h-11 w-full items-center justify-center rounded-lg bg-zinc-950 text-sm font-semibold text-white hover:bg-zinc-800 disabled:opacity-40 dark:bg-zinc-100 dark:text-zinc-950 dark:hover:bg-zinc-200"
         >
-          <Plus className="h-5 w-5 stroke-[2.8]" />
-          <span>
-            {isSubmitting
-              ? 'กำลังบันทึก…'
-              : name.trim()
-                ? `ปล่อยกู้ ${name.trim()} ${formatBaht(principal)}`
-                : 'กรอกชื่อผู้กู้เพื่อบันทึก'}
-          </span>
+          {isSubmitting
+            ? 'กำลังบันทึก…'
+            : name.trim()
+              ? `บันทึกปล่อยกู้ ${name.trim()} · ${formatBaht(principal)}`
+              : 'กรอกชื่อผู้กู้เพื่อบันทึก'}
         </button>
       }
     >
       <form onSubmit={handleSubmit} className="space-y-4">
-        {/* 1. ชื่อผู้กู้ + ชิปเลือกลูกค้าเก่า */}
+        {/* 1. ผู้กู้ */}
         <div>
           <label
             htmlFor="new-loan-name"
-            className="mb-1.5 block text-xs font-bold text-slate-600 dark:text-slate-300"
+            className="mb-1.5 block text-xs font-medium text-zinc-600 dark:text-zinc-400"
           >
-            ชื่อผู้กู้ (Facebook / ชื่อเล่น)
+            ผู้กู้
           </label>
           <input
             id="new-loan-name"
@@ -169,22 +149,27 @@ export function NewLoanSheet({
             autoComplete="off"
             value={name}
             onChange={(e) => setName(e.target.value)}
-            placeholder="พิมพ์ชื่อ หรือแตะเลือกลูกค้าด้านล่าง…"
-            className="w-full rounded-2xl border border-slate-200 bg-slate-50 px-3.5 py-3 text-base font-bold text-slate-900 outline-none focus:border-emerald-500 focus:bg-white dark:border-slate-700 dark:bg-slate-800/80 dark:text-white"
+            placeholder="ชื่อเล่น หรือชื่อเฟซบุ๊ก…"
+            className="h-10 w-full rounded-lg border border-zinc-200 bg-white px-3 text-base font-medium text-zinc-950 outline-none focus:border-zinc-900 dark:border-zinc-700 dark:bg-[#1f1f1f] dark:text-zinc-50 dark:focus:border-zinc-300"
           />
 
           {autocompleteMatches.length > 0 && (
-            <div className="mt-1.5 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-lg dark:border-slate-700 dark:bg-slate-800">
+            <div className="mt-1 overflow-hidden rounded-lg border border-zinc-200 bg-white shadow-md dark:border-zinc-700 dark:bg-[#1f1f1f]">
               {autocompleteMatches.map((c) => (
                 <button
                   key={c.name}
                   type="button"
                   onClick={() => selectCustomer(c)}
-                  className="flex w-full items-center justify-between border-b border-slate-100 px-3.5 py-2.5 text-left text-sm last:border-none hover:bg-slate-50 dark:border-slate-700/60 dark:hover:bg-slate-700/50"
+                  className="flex w-full items-center justify-between border-b border-zinc-100 px-3 py-2 text-left text-sm last:border-none hover:bg-zinc-50 dark:border-zinc-800 dark:hover:bg-zinc-800"
                 >
-                  <span className="font-bold text-slate-900 dark:text-white">{c.name}</span>
-                  <span className={cn('text-xs font-semibold', c.hasScam ? 'text-rose-600' : 'text-slate-500 dark:text-slate-400')}>
-                    {c.hasScam ? '⚠ เคยบิด!' : `ล่าสุด ${formatBaht(c.lastPrincipal)} (${c.lastDaysBorrowed} วัน)`}
+                  <span className="font-medium text-zinc-900 dark:text-zinc-100">{c.name}</span>
+                  <span
+                    className={cn(
+                      'text-xs',
+                      c.hasScam ? 'font-medium text-red-600' : 'text-zinc-400'
+                    )}
+                  >
+                    {c.hasScam ? 'เคยบิด' : `${formatBaht(c.lastPrincipal)} · ${c.lastDaysBorrowed}ว`}
                   </span>
                 </button>
               ))}
@@ -192,25 +177,25 @@ export function NewLoanSheet({
           )}
 
           {matchedCustomer?.hasScam && (
-            <div className="mt-2 flex items-center gap-2 rounded-xl bg-rose-50 px-3 py-2 text-xs font-bold text-rose-700 dark:bg-rose-500/15 dark:text-rose-300">
-              <AlertTriangle className="h-4 w-4 shrink-0" />
-              <span>ระวัง! ลูกค้าคนนี้เคยมีประวัติโดนบิด {formatBaht(matchedCustomer.scamPrincipal)}</span>
+            <div className="mt-2 text-xs font-medium text-red-600 dark:text-red-400">
+              คำเตือน: ลูกค้ารายนี้มีประวัติโดนบิด {formatBaht(matchedCustomer.scamPrincipal)}
             </div>
           )}
           {matchedCustomer && !matchedCustomer.hasScam && matchedCustomer.activeLoans.length > 0 && (
-            <div className="mt-2 rounded-xl bg-amber-50 px-3 py-1.5 text-xs font-semibold text-amber-800 dark:bg-amber-500/15 dark:text-amber-300">
-              มีสัญญากำลังกู้อยู่แล้ว {matchedCustomer.activeLoans.length} รายการ (ต้นรวม {formatBaht(matchedCustomer.activePrincipal)})
+            <div className="mt-1.5 text-xs text-amber-700 dark:text-amber-400">
+              กำลังกู้อยู่แล้ว {matchedCustomer.activeLoans.length} สัญญา (ต้น{' '}
+              {formatBaht(matchedCustomer.activePrincipal)})
             </div>
           )}
 
           {!name.trim() && quickCustomers.length > 0 && (
-            <div className="no-scrollbar mt-2 flex gap-1.5 overflow-x-auto pb-1">
+            <div className="no-scrollbar mt-2 flex gap-1.5 overflow-x-auto pb-0.5">
               {quickCustomers.map((c) => (
                 <button
                   key={c.name}
                   type="button"
                   onClick={() => selectCustomer(c)}
-                  className="shrink-0 rounded-full border border-slate-200 bg-white px-3 py-1 text-xs font-bold text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
+                  className="h-7 shrink-0 rounded-md border border-zinc-200 bg-zinc-50 px-2.5 text-xs font-medium text-zinc-700 hover:bg-zinc-100 dark:border-zinc-800 dark:bg-[#1f1f1f] dark:text-zinc-300"
                 >
                   {c.name}
                 </button>
@@ -219,21 +204,21 @@ export function NewLoanSheet({
           )}
         </div>
 
-        {/* 2. ยอดเงินต้น (500 – 5,000 บาท) */}
+        {/* 2. เงินต้น */}
         <div>
-          <div className="mb-1.5 flex items-center justify-between">
-            <label htmlFor="new-loan-principal" className="text-xs font-bold text-slate-600 dark:text-slate-300">
-              ยอดเงินต้น (บาท)
+          <div className="mb-1.5 flex items-center justify-between text-xs">
+            <label htmlFor="new-loan-principal" className="font-medium text-zinc-600 dark:text-zinc-400">
+              เงินต้น (บาท)
             </label>
             {principal > availableCash && availableCash > 0 && (
-              <span className="text-[11px] font-bold text-amber-600 dark:text-amber-400">
-                เกินเงินสดในบัญชี ({formatBaht(availableCash)})
+              <span className="text-amber-700 dark:text-amber-400">
+                เกินเงินในบัญชี ({formatBaht(availableCash)})
               </span>
             )}
           </div>
 
-          <div className="flex items-center rounded-2xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 focus-within:border-emerald-500 focus-within:bg-white dark:border-slate-700 dark:bg-slate-800/80">
-            <span className="text-xl font-extrabold text-slate-400">฿</span>
+          <div className="flex h-11 items-center rounded-lg border border-zinc-200 bg-white px-3 focus-within:border-zinc-900 dark:border-zinc-700 dark:bg-[#1f1f1f] dark:focus-within:border-zinc-300">
+            <span className="text-base text-zinc-400">฿</span>
             <input
               id="new-loan-principal"
               type="number"
@@ -243,7 +228,7 @@ export function NewLoanSheet({
               required
               value={principalStr}
               onChange={(e) => setPrincipalStr(e.target.value)}
-              className="num ml-2 w-full bg-transparent text-2xl font-extrabold text-slate-900 outline-none dark:text-white"
+              className="num ml-2 w-full bg-transparent text-xl font-semibold text-zinc-950 outline-none dark:text-zinc-50"
             />
           </div>
 
@@ -254,10 +239,10 @@ export function NewLoanSheet({
                 type="button"
                 onClick={() => setPrincipalStr(String(amt))}
                 className={cn(
-                  'num min-h-10 rounded-xl text-xs font-extrabold transition-colors',
+                  'num h-8 rounded-md text-xs font-medium transition-colors',
                   principal === amt
-                    ? 'bg-slate-900 text-white dark:bg-white dark:text-slate-950'
-                    : 'border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200'
+                    ? 'bg-zinc-950 font-semibold text-white dark:bg-zinc-100 dark:text-zinc-950'
+                    : 'border border-zinc-200 bg-white text-zinc-700 hover:bg-zinc-50 dark:border-zinc-800 dark:bg-[#1a1a1a] dark:text-zinc-300'
                 )}
               >
                 {amt.toLocaleString('th-TH')}
@@ -266,16 +251,14 @@ export function NewLoanSheet({
           </div>
         </div>
 
-        {/* 3. เลือกระยะเวลา & สูตรดอกเบี้ยมาตรฐาน */}
+        {/* 3. ระยะเวลาและสูตรดอกเบี้ย */}
         <div>
-          <div className="mb-1.5 flex items-center justify-between">
-            <span className="text-xs font-bold text-slate-600 dark:text-slate-300">
-              ระยะเวลา & สูตรดอกเบี้ย
-            </span>
+          <div className="mb-1.5 flex items-center justify-between text-xs">
+            <span className="font-medium text-zinc-600 dark:text-zinc-400">ระยะเวลาสัญญา</span>
             <button
               type="button"
               onClick={() => setShowCustomTerm((v) => !v)}
-              className="flex items-center gap-0.5 text-xs font-bold text-emerald-600 dark:text-emerald-400"
+              className="flex items-center gap-0.5 font-medium text-zinc-600 hover:text-zinc-950 dark:text-zinc-400 dark:hover:text-zinc-100"
             >
               <span>กำหนดเอง</span>
               <ChevronDown className={cn('h-3.5 w-3.5 transition-transform', showCustomTerm && 'rotate-180')} />
@@ -294,26 +277,30 @@ export function NewLoanSheet({
                     setInterestRate(plan.rate);
                   }}
                   className={cn(
-                    'flex flex-col items-center rounded-2xl border p-3 text-center transition-all',
+                    'rounded-lg border px-3 py-2.5 text-left transition-colors',
                     active
-                      ? 'border-emerald-600 bg-emerald-50 ring-2 ring-emerald-500/20 dark:border-emerald-400 dark:bg-emerald-500/15'
-                      : 'border-slate-200 bg-white hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800/70'
+                      ? 'border-zinc-950 bg-zinc-950 text-white dark:border-zinc-100 dark:bg-zinc-100 dark:text-zinc-950'
+                      : 'border-zinc-200 bg-white text-zinc-900 hover:bg-zinc-50 dark:border-zinc-800 dark:bg-[#1a1a1a] dark:text-zinc-100'
                   )}
                 >
-                  <span className="text-sm font-extrabold text-slate-900 dark:text-white">{plan.label}</span>
-                  <span className="num text-xs font-bold text-emerald-600 dark:text-emerald-400">ดอก {plan.rate}%</span>
-                  <span className="num mt-1 text-xs font-semibold text-slate-500 dark:text-slate-300">
-                    +{formatBaht(calculateInterest(principal, plan.rate))}
-                  </span>
+                  <div className="text-sm font-semibold">{plan.label}</div>
+                  <div
+                    className={cn(
+                      'num mt-0.5 text-xs',
+                      active ? 'text-zinc-300 dark:text-zinc-600' : 'text-zinc-500 dark:text-zinc-400'
+                    )}
+                  >
+                    {plan.rate}% · +{formatBaht(calculateInterest(principal, plan.rate))}
+                  </div>
                 </button>
               );
             })}
           </div>
 
           {showCustomTerm && (
-            <div className="mt-2.5 grid grid-cols-2 gap-2.5 rounded-2xl border border-slate-200 bg-slate-50 p-3 dark:border-slate-700 dark:bg-slate-800/50">
+            <div className="mt-2 grid grid-cols-2 gap-2 rounded-lg border border-zinc-200 bg-zinc-50 p-3 dark:border-zinc-800 dark:bg-[#1a1a1a]">
               <div>
-                <label className="mb-1 block text-[11px] font-bold text-slate-500">จำนวนวันยืม</label>
+                <label className="mb-1 block text-xs text-zinc-500">จำนวนวัน</label>
                 <input
                   type="number"
                   inputMode="numeric"
@@ -321,11 +308,11 @@ export function NewLoanSheet({
                   max="90"
                   value={daysBorrowed}
                   onChange={(e) => selectDays(Number(e.target.value) || 1)}
-                  className="num w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm font-bold dark:border-slate-700 dark:bg-slate-800"
+                  className="num h-9 w-full rounded-md border border-zinc-200 bg-white px-2.5 text-sm font-medium dark:border-zinc-700 dark:bg-[#141414]"
                 />
               </div>
               <div>
-                <label className="mb-1 block text-[11px] font-bold text-slate-500">อัตราดอกเบี้ย (%)</label>
+                <label className="mb-1 block text-xs text-zinc-500">ดอกเบี้ย (%)</label>
                 <input
                   type="number"
                   inputMode="decimal"
@@ -333,18 +320,18 @@ export function NewLoanSheet({
                   step="1"
                   value={interestRate}
                   onChange={(e) => setInterestRate(Math.max(0, Number(e.target.value) || 0))}
-                  className="num w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm font-bold dark:border-slate-700 dark:bg-slate-800"
+                  className="num h-9 w-full rounded-md border border-zinc-200 bg-white px-2.5 text-sm font-medium dark:border-zinc-700 dark:bg-[#141414]"
                 />
               </div>
             </div>
           )}
         </div>
 
-        {/* 4. วันยืม → วันครบกำหนด */}
+        {/* 4. วันที่ */}
         <div className="grid grid-cols-2 gap-2.5">
           <div>
-            <label htmlFor="new-loan-borrow-date" className="mb-1 block text-xs font-bold text-slate-600 dark:text-slate-300">
-              วันที่โอนให้ยืม
+            <label htmlFor="new-loan-borrow-date" className="mb-1 block text-xs font-medium text-zinc-600 dark:text-zinc-400">
+              วันยืม
             </label>
             <input
               id="new-loan-borrow-date"
@@ -354,12 +341,12 @@ export function NewLoanSheet({
                 const parsed = parseInputDate(e.target.value);
                 if (parsed) setBorrowDate(parsed);
               }}
-              className="num w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm font-bold dark:border-slate-700 dark:bg-slate-800"
+              className="num h-9 w-full rounded-lg border border-zinc-200 bg-white px-2.5 text-xs font-medium dark:border-zinc-700 dark:bg-[#1f1f1f]"
             />
           </div>
           <div>
-            <label htmlFor="new-loan-due-date" className="mb-1 block text-xs font-bold text-slate-600 dark:text-slate-300">
-              วันครบกำหนด (ก่อน 16:00)
+            <label htmlFor="new-loan-due-date" className="mb-1 block text-xs font-medium text-zinc-600 dark:text-zinc-400">
+              วันครบ (ก่อน 16:00)
             </label>
             <input
               id="new-loan-due-date"
@@ -369,24 +356,30 @@ export function NewLoanSheet({
                 const parsed = parseInputDate(e.target.value);
                 if (parsed) selectDays(Math.max(1, diffCalendarDays(parsed, borrowDate)));
               }}
-              className="num w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm font-bold dark:border-slate-700 dark:bg-slate-800"
+              className="num h-9 w-full rounded-lg border border-zinc-200 bg-white px-2.5 text-xs font-medium dark:border-zinc-700 dark:bg-[#1f1f1f]"
             />
           </div>
         </div>
 
-        {/* 5. สรุปภาพรวมก่อนบันทึก */}
-        <div className="grid grid-cols-3 gap-2 rounded-2xl border border-emerald-200/80 bg-emerald-50/50 p-3.5 text-center dark:border-emerald-500/25 dark:bg-emerald-500/10">
-          <div>
-            <div className="text-[11px] font-semibold text-slate-500 dark:text-slate-400">โอนออก</div>
-            <div className="num mt-0.5 text-base font-extrabold text-slate-900 dark:text-white">{formatBaht(principal)}</div>
+        {/* 5. สรุปสัญญา */}
+        <div className="grid grid-cols-3 divide-x divide-zinc-200 border-t border-zinc-200 pt-3.5 text-xs dark:divide-zinc-800 dark:border-zinc-800">
+          <div className="pr-2">
+            <div className="text-zinc-500">โอนออก</div>
+            <div className="num mt-0.5 text-sm font-semibold text-zinc-950 dark:text-zinc-50">
+              {formatBaht(principal)}
+            </div>
           </div>
-          <div>
-            <div className="text-[11px] font-semibold text-slate-500 dark:text-slate-400">รับคืนรวม</div>
-            <div className="num mt-0.5 text-base font-extrabold text-emerald-700 dark:text-emerald-300">{formatBaht(totalReturn)}</div>
+          <div className="px-3">
+            <div className="text-zinc-500">รับคืนรวม</div>
+            <div className="num mt-0.5 text-sm font-semibold text-emerald-700 dark:text-emerald-400">
+              {formatBaht(totalReturn)}
+            </div>
           </div>
-          <div>
-            <div className="text-[11px] font-semibold text-slate-500 dark:text-slate-400">ครบกำหนด</div>
-            <div className="mt-0.5 text-sm font-extrabold text-slate-900 dark:text-white">{formatThaiShortDate(dueDate, true)}</div>
+          <div className="pl-3">
+            <div className="text-zinc-500">กำหนดคืน</div>
+            <div className="mt-0.5 text-sm font-semibold text-zinc-950 dark:text-zinc-50">
+              {formatThaiShortDate(dueDate, true)}
+            </div>
           </div>
         </div>
       </form>
