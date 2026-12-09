@@ -139,7 +139,7 @@ export const CollectionCard = memo(function CollectionCard({
         <button
           type="button"
           onClick={() => onQuickCopy(loan, suggestedPen > 0)}
-          className="flex h-11 flex-1 items-center justify-center gap-1.5 rounded-xl border border-hairline bg-surface px-2.5 text-[13px] font-semibold whitespace-nowrap text-zinc-800 hover:bg-subtle sm:flex-none sm:px-3.5 dark:text-zinc-200"
+          className="flex h-11 flex-1 items-center justify-center gap-1.5 btn-glass px-2.5 text-[13px] font-semibold whitespace-nowrap text-zinc-800 hover:bg-subtle sm:flex-none sm:px-3.5 dark:text-zinc-200"
         >
           <Copy className="h-3.5 w-3.5 shrink-0 stroke-[1.9]" />
           <span className="sm:hidden">คัดลอก</span>
@@ -150,7 +150,7 @@ export const CollectionCard = memo(function CollectionCard({
           type="button"
           onClick={() => onOpenReminder(loan)}
           aria-label={`เปิดข้อความและแชร์ให้ ${loan.name}`}
-          className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-hairline bg-surface text-zinc-700 hover:bg-subtle dark:text-zinc-300"
+          className="flex h-11 w-11 shrink-0 items-center justify-center btn-glass text-zinc-700 hover:bg-subtle dark:text-zinc-300"
         >
           <Send className="h-4 w-4 stroke-[1.9]" />
         </button>
@@ -170,7 +170,7 @@ export const CollectionCard = memo(function CollectionCard({
           type="button"
           disabled={isPending}
           onClick={() => onOpenSettle(loan, 'ชำระแล้ว')}
-          className="flex h-11 flex-1 items-center justify-center rounded-xl bg-zinc-950 px-3.5 text-[13px] font-semibold whitespace-nowrap text-white hover:bg-zinc-800 disabled:opacity-45 sm:flex-none sm:px-5 dark:bg-zinc-100 dark:text-zinc-950 dark:hover:bg-zinc-200"
+          className="flex h-11 flex-1 items-center justify-center btn-ink bg-zinc-950 px-3.5 text-[13px] font-semibold whitespace-nowrap text-white hover:bg-zinc-800 disabled:opacity-45 sm:flex-none sm:px-5 dark:bg-zinc-100 dark:text-zinc-950 dark:hover:bg-zinc-200"
         >
           {isPending ? 'รอซิงค์…' : 'ปิดยอด'}
         </button>
@@ -235,7 +235,7 @@ export const UpcomingCompactCard = memo(function UpcomingCompactCard({
             onOpenReminder(loan);
           }}
           aria-label={`ข้อความทวง ${loan.name}`}
-          className="flex h-10 w-10 items-center justify-center rounded-xl border border-hairline bg-surface text-zinc-600 hover:bg-subtle hover:text-zinc-950 dark:text-zinc-300 dark:hover:text-white"
+          className="flex h-10 w-10 items-center justify-center btn-glass text-zinc-600 hover:bg-subtle hover:text-zinc-950 dark:text-zinc-300 dark:hover:text-white"
         >
           <Send className="h-4 w-4 stroke-[1.8]" />
         </button>

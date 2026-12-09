@@ -73,7 +73,7 @@ const DeadlineBanner = memo(function DeadlineBanner({
   const deadline = getDeadlineCountdown(clockNow);
 
   return (
-    <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-hairline bg-surface px-3.5 py-2.5 text-xs">
+    <div className="flex flex-wrap items-center justify-between gap-2 btn-glass px-3.5 py-2.5 text-xs">
       <div className="flex items-center gap-2 font-semibold text-zinc-800 dark:text-zinc-200">
         <span
           className={cn(
@@ -239,7 +239,7 @@ export function TodayPage({
           <button
             type="button"
             onClick={onOpenNewLoan}
-            className="flex h-11 items-center gap-1.5 rounded-xl bg-zinc-950 px-4 text-sm font-semibold text-white hover:bg-zinc-800 md:hidden dark:bg-zinc-100 dark:text-zinc-950 dark:hover:bg-zinc-200"
+            className="flex h-11 items-center gap-1.5 btn-ink bg-zinc-950 px-4 text-sm font-semibold text-white hover:bg-zinc-800 md:hidden dark:bg-zinc-100 dark:text-zinc-950 dark:hover:bg-zinc-200"
           >
             <Plus className="h-4 w-4 stroke-[2.2]" />
             <span>ปล่อยกู้</span>
@@ -247,11 +247,11 @@ export function TodayPage({
         </div>
 
         {/* ตารางตัวเลขหลัก 4 ช่องแบบ Hairline Matrix (2x2 บน iPhone ไม่เบียดตัวเลข / 4x1 บนจอใหญ่) */}
-        <div className="mt-5 grid grid-cols-2 gap-px border-y border-hairline bg-hairline sm:grid-cols-4">
+        <div className="mt-5 grid grid-cols-2 overflow-hidden glass-card sm:grid-cols-4">
           <button
             type="button"
             onClick={() => onNavigateTab('loans', 'active')}
-            className="group bg-canvas py-3.5 pr-3 text-left transition-colors hover:bg-subtle/60 sm:px-5 sm:py-4 sm:first:pl-0"
+            className="group bg-transparent px-4 py-3.5 border-b border-r border-hairline sm:border-b-0 sm:px-5 sm:py-4 text-left transition-colors hover:bg-subtle/60"
           >
             <div className="flex items-center justify-between text-xs font-medium text-zinc-500 dark:text-zinc-400">
               <span>ปล่อยข้างนอก</span>
@@ -268,7 +268,7 @@ export function TodayPage({
           <button
             type="button"
             onClick={() => onNavigateTab('stats')}
-            className="group bg-canvas py-3.5 pl-3.5 text-left transition-colors hover:bg-subtle/60 sm:px-5 sm:py-4"
+            className="group bg-transparent px-4 py-3.5 border-b border-hairline sm:border-b-0 sm:border-r sm:px-5 sm:py-4 text-left transition-colors hover:bg-subtle/60 sm:px-5 sm:py-4"
           >
             <div className="flex items-center justify-between text-xs font-medium text-zinc-500 dark:text-zinc-400">
               <span>กำไรจริงสุทธิ</span>
@@ -292,7 +292,7 @@ export function TodayPage({
           <button
             type="button"
             onClick={() => onNavigateTab('stats')}
-            className="group bg-canvas py-3.5 pr-3 text-left transition-colors hover:bg-subtle/60 sm:px-5 sm:py-4"
+            className="group bg-transparent px-4 py-3.5 border-r border-hairline sm:px-5 sm:py-4 text-left transition-colors hover:bg-subtle/60 sm:px-5 sm:py-4"
           >
             <div className="flex items-center justify-between text-xs font-medium text-zinc-500 dark:text-zinc-400">
               <span>กำไรสัปดาห์นี้</span>
@@ -316,7 +316,7 @@ export function TodayPage({
           <button
             type="button"
             onClick={() => onNavigateTab('loans', 'defaulted')}
-            className="group bg-canvas py-3.5 pl-3.5 text-left transition-colors hover:bg-subtle/60 sm:py-4 sm:pr-0 sm:pl-5"
+            className="group bg-transparent px-4 py-3.5 sm:px-5 sm:py-4 text-left transition-colors hover:bg-subtle/60"
           >
             <div className="flex items-center justify-between text-xs font-medium text-zinc-500 dark:text-zinc-400">
               <span>หนี้เสีย</span>
@@ -351,7 +351,7 @@ export function TodayPage({
           />
 
           {urgentLoans.length === 0 && (
-            <div className="rounded-2xl border border-hairline bg-surface px-6 py-10 text-center">
+            <div className="glass-card px-6 py-10 text-center">
               <div className="text-sm font-bold text-zinc-950 dark:text-zinc-50">
                 ไม่มีรายการครบกำหนดหรือค้างชำระในวันนี้
               </div>
@@ -364,7 +364,7 @@ export function TodayPage({
               <button
                 type="button"
                 onClick={onOpenNewLoan}
-                className="mt-4 inline-flex h-11 items-center gap-1.5 rounded-xl bg-zinc-950 px-5 text-xs font-semibold text-white hover:bg-zinc-800 dark:bg-zinc-100 dark:text-zinc-950 dark:hover:bg-zinc-200"
+                className="mt-4 inline-flex h-11 items-center gap-1.5 btn-ink bg-zinc-950 px-5 text-xs font-semibold text-white hover:bg-zinc-800 dark:bg-zinc-100 dark:text-zinc-950 dark:hover:bg-zinc-200"
               >
                 <Plus className="h-4 w-4 stroke-[2.2]" />
                 <span>ปล่อยกู้รายการใหม่</span>
@@ -387,7 +387,7 @@ export function TodayPage({
                 </span>
               </div>
 
-              <div className="divide-y divide-hairline overflow-hidden rounded-2xl border border-hairline bg-surface">
+              <div className="divide-y divide-hairline overflow-hidden glass-card">
                 {queues.overdue.map((loan) => (
                   <CollectionCard
                     key={loan.id}
@@ -419,7 +419,7 @@ export function TodayPage({
                 </span>
               </div>
 
-              <div className="divide-y divide-hairline overflow-hidden rounded-2xl border border-hairline bg-surface">
+              <div className="divide-y divide-hairline overflow-hidden glass-card">
                 {queues.dueToday.map((loan) => (
                   <CollectionCard
                     key={loan.id}
@@ -452,7 +452,7 @@ export function TodayPage({
                   {formatBaht(dueTomorrowTotal)}
                 </span>
               </div>
-              <div className="divide-y divide-hairline overflow-hidden rounded-2xl border border-hairline bg-surface">
+              <div className="divide-y divide-hairline overflow-hidden glass-card">
                 {queues.dueTomorrow.map((loan) => (
                   <UpcomingCompactCard
                     key={loan.id}
@@ -491,7 +491,7 @@ export function TodayPage({
 
               <div
                 className={cn(
-                  'divide-y divide-hairline overflow-hidden rounded-2xl border border-hairline bg-surface',
+                  'divide-y divide-hairline overflow-hidden glass-card',
                   !showUpcomingMobile && urgentLoans.length > 0 ? 'hidden lg:block' : 'block'
                 )}
               >

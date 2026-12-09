@@ -77,7 +77,7 @@ export function WithdrawSheet({
           type="button"
           disabled={!canSubmit}
           onClick={handleConfirm}
-          className="h-12 w-full rounded-xl bg-zinc-950 text-sm font-bold text-white hover:bg-zinc-800 disabled:opacity-40 dark:bg-zinc-100 dark:text-zinc-950 dark:hover:bg-zinc-200"
+          className="h-12 w-full btn-ink bg-zinc-950 text-sm font-bold text-white hover:bg-zinc-800 disabled:opacity-40 dark:bg-zinc-100 dark:text-zinc-950 dark:hover:bg-zinc-200"
         >
           {busy
             ? 'กำลังบันทึก…'

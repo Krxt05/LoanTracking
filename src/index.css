@@ -5,6 +5,13 @@
 @theme {
   --font-sans: "Manrope", "IBM Plex Sans Thai", -apple-system, BlinkMacSystemFont, "Thonburi", system-ui, sans-serif;
   --font-mono: "Geist Mono", "IBM Plex Sans Thai", "SF Mono", ui-monospace, SFMono-Regular, monospace;
+
+  /* Liquid Glass: มุมโค้งใหญ่ขึ้นทั้งระบบ (การ์ด 22px, ช่องกรอก 16px) */
+  --radius-md: 0.5rem;
+  --radius-lg: 0.75rem;
+  --radius-xl: 1rem;
+  --radius-2xl: 1.375rem;
+  --radius-3xl: 1.75rem;
 }
 
 @theme inline {
@@ -15,49 +22,217 @@
   --color-hairline: var(--line-border);
 }
 
-/* ── Editorial Monochrome & Precision Fintech Tokens ── */
+/* ─────────────────────────────────────────────────────────────
+   Liquid Glass Tokens
+   - bg-surface / bg-elevated / bg-subtle / border-hairline เป็นสีโปร่งแสง
+     (เนื้อหาหลักใช้ "กระจกบาง" ที่ไม่มี backdrop-filter → ไม่กินแรง GPU ในรายการยาว)
+   - --glass-* ใช้กับองค์ประกอบลอย/ติดขอบที่เบลอฉากหลังจริงเท่านั้น
+   ───────────────────────────────────────────────────────────── */
 :root {
-  --bg-canvas: #fafafa;
-  --bg-surface: #ffffff;
-  --bg-subtle: #f4f4f5;
-  --bg-elevated: #ffffff;
+  --bg-base: #eceef4;
+  --bg-canvas: rgba(232, 235, 242, 0.62);
+  --bg-surface: rgba(255, 255, 255, 0.74);
+  --bg-subtle: rgba(15, 23, 42, 0.055);
+  --bg-elevated: rgba(255, 255, 255, 0.86);
   --ink-primary: #09090b;
   --ink-secondary: #52525b;
-  --ink-muted: #71717a;
-  --line-border: #e4e4e7;
+  --ink-muted: #5f5f69;
+  --line-border: rgba(15, 23, 42, 0.085);
   --focus-ring: #18181b;
 
+  /* กระจกลอย (nav / toast / ปุ่มลอย) */
+  --glass-fill: rgba(248, 249, 252, 0.94); /* fallback เมื่อไม่รองรับ backdrop-filter */
+  --glass-fill-blur: rgba(255, 255, 255, 0.58);
+  --glass-solid: #f7f8fa; /* prefers-reduced-transparency */
+  --glass-edge: rgba(255, 255, 255, 0.7);
+  --glass-specular:
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.9),
+    inset 0 -1px 0 0 rgba(255, 255, 255, 0.28),
+    inset 0 0 0 0.5px rgba(255, 255, 255, 0.4);
+  --glass-shadow:
+    0 0 0 0.5px rgba(15, 23, 42, 0.07),
+    0 12px 32px -10px rgba(30, 41, 59, 0.24),
+    0 3px 10px -3px rgba(30, 41, 59, 0.1);
+  --glass-rim-hi: rgba(255, 255, 255, 0.95);
+  --glass-rim-lo: rgba(255, 255, 255, 0.35);
+
+  /* แถบหัว (header) */
+  --glass-bar: rgba(236, 238, 244, 0.96);
+  --glass-bar-blur: rgba(238, 240, 246, 0.64);
+
+  /* Bottom Sheet */
+  --glass-sheet: rgba(246, 247, 250, 0.985);
+  --glass-sheet-blur: rgba(246, 247, 251, 0.8);
+  --glass-sheet-solid: #f6f7fa;
+  --glass-sheet-footer: rgba(255, 255, 255, 0.5);
+
+  /* การ์ดเนื้อหา (กระจกบาง ไม่เบลอ) */
+  --card-edge: rgba(255, 255, 255, 0.72);
+  --card-specular: inset 0 1px 0 0 rgba(255, 255, 255, 0.95);
+  --card-shadow:
+    0 0 0 0.5px rgba(15, 23, 42, 0.06),
+    0 1px 2px rgba(30, 41, 59, 0.04),
+    0 10px 28px -16px rgba(30, 41, 59, 0.16);
+
+  /* ปุ่ม / ตัวเลือก */
+  --btn-glass-fill: rgba(255, 255, 255, 0.72);
+  --btn-glass-fill-hover: rgba(255, 255, 255, 0.92);
+  --btn-tint-fill: rgba(15, 23, 42, 0.06);
+  --btn-tint-fill-hover: rgba(15, 23, 42, 0.095);
+  --seg-track: rgba(15, 23, 42, 0.06);
+  --seg-thumb: rgba(255, 255, 255, 0.96);
+  --lens-fill: rgba(255, 255, 255, 0.78);
+
+  --scrim: rgba(17, 20, 32, 0.34);
+
   --ease-out-expo: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --ease-ios: cubic-bezier(0.32, 0.72, 0, 1);
+
+  /* ระยะแถบนำทางลอยจากขอบล่าง (iPhone Home Indicator) */
+  --nav-height: 4rem;
+  --nav-gap: max(0.625rem, calc(env(safe-area-inset-bottom, 0px) - 0.5rem));
+
+  /* ปรับ Palette ให้ข้อความรองผ่าน WCAG AA บนกระจกโปร่งแสง (โหมดสว่าง) */
+  --color-zinc-400: #8b8b95;
+  --color-zinc-500: #5f5f69;
+  --color-red-600: #c81e1e;
+
   color-scheme: light;
 }
 
 html.dark {
-  --bg-canvas: #09090b;
-  --bg-surface: #121215;
-  --bg-subtle: #1c1c21;
-  --bg-elevated: #18181d;
+  --bg-base: #08090d;
+  --bg-canvas: rgba(0, 0, 0, 0.24);
+  --bg-surface: rgba(32, 34, 44, 0.56);
+  --bg-subtle: rgba(255, 255, 255, 0.07);
+  --bg-elevated: rgba(255, 255, 255, 0.065);
   --ink-primary: #fafafa;
   --ink-secondary: #a1a1aa;
-  --ink-muted: #71717a;
-  --line-border: #27272a;
+  --ink-muted: #8b8b95;
+  --line-border: rgba(255, 255, 255, 0.085);
   --focus-ring: #e4e4e7;
 
+  --glass-fill: rgba(30, 31, 39, 0.95);
+  --glass-fill-blur: rgba(40, 42, 54, 0.52);
+  --glass-solid: #1b1c23;
+  --glass-edge: rgba(255, 255, 255, 0.12);
+  --glass-specular:
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.16),
+    inset 0 -1px 0 0 rgba(255, 255, 255, 0.04),
+    inset 0 0 0 0.5px rgba(255, 255, 255, 0.06);
+  --glass-shadow:
+    0 0 0 0.5px rgba(0, 0, 0, 0.5),
+    0 18px 40px -12px rgba(0, 0, 0, 0.75),
+    0 3px 10px -3px rgba(0, 0, 0, 0.45);
+  --glass-rim-hi: rgba(255, 255, 255, 0.32);
+  --glass-rim-lo: rgba(255, 255, 255, 0.06);
+
+  --glass-bar: rgba(10, 11, 15, 0.97);
+  --glass-bar-blur: rgba(10, 11, 16, 0.58);
+
+  --glass-sheet: rgba(22, 23, 30, 0.99);
+  --glass-sheet-blur: rgba(24, 25, 33, 0.78);
+  --glass-sheet-solid: #17181e;
+  --glass-sheet-footer: rgba(0, 0, 0, 0.16);
+
+  --card-edge: rgba(255, 255, 255, 0.075);
+  --card-specular: inset 0 1px 0 0 rgba(255, 255, 255, 0.07);
+  --card-shadow:
+    0 0 0 0.5px rgba(0, 0, 0, 0.4),
+    0 12px 30px -18px rgba(0, 0, 0, 0.7);
+
+  --btn-glass-fill: rgba(255, 255, 255, 0.075);
+  --btn-glass-fill-hover: rgba(255, 255, 255, 0.12);
+  --btn-tint-fill: rgba(255, 255, 255, 0.085);
+  --btn-tint-fill-hover: rgba(255, 255, 255, 0.13);
+  --seg-track: rgba(255, 255, 255, 0.07);
+  --seg-thumb: rgba(255, 255, 255, 0.16);
+  --lens-fill: rgba(255, 255, 255, 0.13);
+
+  --scrim: rgba(0, 0, 0, 0.52);
+
+  /* โหมดมืด: ใช้ค่า Tailwind เดิมของ 400/600 และยก 500 ให้อ่านออกบนกระจกเข้ม */
+  --color-zinc-400: #a1a1aa;
+  --color-zinc-500: #8b8b95;
+  --color-red-600: #dc2626;
+
   color-scheme: dark;
+}
+
+/* ผู้ใช้ขอลดความโปร่งใส → ถอยเป็นพื้นทึบทั้งระบบ (ยังคงมุมโค้งและเงาไว้) */
+@media (prefers-reduced-transparency: reduce) {
+  :root {
+    --bg-canvas: #eef0f4;
+    --bg-surface: #ffffff;
+    --bg-elevated: #ffffff;
+    --glass-fill: var(--glass-solid);
+    --glass-fill-blur: var(--glass-solid);
+    --glass-bar: #eceef4;
+    --glass-bar-blur: #eceef4;
+    --glass-sheet: var(--glass-sheet-solid);
+    --glass-sheet-blur: var(--glass-sheet-solid);
+    --btn-glass-fill: #ffffff;
+    --btn-glass-fill-hover: #f4f4f5;
+  }
+  html.dark {
+    --bg-canvas: #0d0e12;
+    --bg-surface: #17181e;
+    --bg-elevated: #1d1e25;
+    --glass-bar: #08090d;
+    --glass-bar-blur: #08090d;
+    --btn-glass-fill: #22232b;
+    --btn-glass-fill-hover: #2a2b34;
+  }
 }
 
 html {
   touch-action: manipulation;
   -webkit-text-size-adjust: 100%;
+  background-color: var(--bg-base);
 }
 
 html,
 body {
-  background-color: var(--bg-canvas);
   color: var(--ink-primary);
   font-family: var(--font-sans);
   -webkit-tap-highlight-color: transparent;
   overscroll-behavior-y: none;
   -webkit-font-smoothing: antialiased;
+}
+
+/* body โปร่งใสเพื่อให้ฉากหลัง Mesh (body::before) แสดงผ่านกระจกได้ */
+body {
+  background-color: transparent;
+}
+
+/* ── ฉากหลัง Ambient Mesh: วาดครั้งเดียวบนเลเยอร์ fixed ของตัวเอง (ไม่ repaint ตอนเลื่อน) ── */
+body::before {
+  content: "";
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: -1;
+  width: 100%;
+  height: 100vh;
+  height: 100lvh;
+  pointer-events: none;
+  transform: translateZ(0);
+  background:
+    radial-gradient(62% 42% at 6% -4%, rgba(165, 180, 252, 0.5) 0%, rgba(165, 180, 252, 0) 72%),
+    radial-gradient(48% 36% at 104% 14%, rgba(153, 233, 222, 0.42) 0%, rgba(153, 233, 222, 0) 70%),
+    radial-gradient(60% 40% at 96% 96%, rgba(250, 222, 176, 0.46) 0%, rgba(250, 222, 176, 0) 72%),
+    radial-gradient(52% 38% at -6% 78%, rgba(216, 207, 250, 0.48) 0%, rgba(216, 207, 250, 0) 70%),
+    linear-gradient(180deg, #f2f3f8 0%, #e9ecf3 100%);
+}
+
+html.dark body::before {
+  background:
+    radial-gradient(62% 42% at 6% -4%, rgba(79, 70, 229, 0.3) 0%, rgba(79, 70, 229, 0) 72%),
+    radial-gradient(48% 36% at 104% 16%, rgba(13, 148, 136, 0.2) 0%, rgba(13, 148, 136, 0) 70%),
+    radial-gradient(60% 40% at 96% 98%, rgba(180, 118, 48, 0.17) 0%, rgba(180, 118, 48, 0) 72%),
+    radial-gradient(52% 38% at -6% 82%, rgba(124, 58, 237, 0.16) 0%, rgba(124, 58, 237, 0) 70%),
+    linear-gradient(180deg, #0b0c12 0%, #07080b 100%);
 }
 
 h1,
@@ -79,6 +254,208 @@ p {
     letter-spacing: -0.02em;
     white-space: nowrap;
   }
+
+  /* ── 1) กระจกลอยจริง (backdrop-filter) : แถบนำทาง / toast ── */
+  .glass {
+    position: relative;
+    background-color: var(--glass-fill);
+    border: 0.5px solid var(--glass-edge);
+    box-shadow: var(--glass-specular), var(--glass-shadow);
+  }
+
+  /* ขอบสะท้อนแสง (rim light) ไล่ระดับ: สว่างด้านบนซ้าย จางลงตรงกลาง สะท้อนอีกครั้งด้านล่างขวา */
+  .glass::before,
+  .glass-sheet::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    padding: 1px;
+    pointer-events: none;
+    background: linear-gradient(
+      150deg,
+      var(--glass-rim-hi) 0%,
+      var(--glass-rim-lo) 28%,
+      rgba(255, 255, 255, 0) 52%,
+      var(--glass-rim-lo) 82%,
+      var(--glass-rim-hi) 100%
+    );
+    -webkit-mask:
+      linear-gradient(#000 0 0) content-box,
+      linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask-composite: exclude;
+  }
+
+  /* ── 2) แถบหัวติดขอบบน: เบลอเนื้อหาที่เลื่อนผ่าน ── */
+  .glass-bar {
+    background-color: var(--glass-bar);
+    box-shadow:
+      inset 0 -0.5px 0 0 var(--line-border),
+      0 1px 0 0 rgba(255, 255, 255, 0.06);
+  }
+
+  /* ── 3) Bottom Sheet ── */
+  .glass-sheet {
+    position: relative;
+    background-color: var(--glass-sheet);
+    box-shadow:
+      var(--glass-specular),
+      0 -10px 40px -12px rgba(15, 23, 42, 0.28),
+      0 0 0 0.5px var(--line-border);
+  }
+
+  .glass-sheet-footer {
+    background-color: var(--glass-sheet-footer);
+    box-shadow: inset 0 0.5px 0 0 var(--line-border);
+  }
+
+  /* ── 4) การ์ดเนื้อหา: กระจกบาง "ไม่เบลอ" (ปลอดภัยต่อรายการยาว) ── */
+  .glass-card {
+    background-color: var(--bg-surface);
+    border: 1px solid var(--card-edge);
+    border-radius: var(--radius-2xl);
+    box-shadow: var(--card-specular), var(--card-shadow);
+  }
+
+  /* ── 5) ปุ่มแคปซูล ── */
+  .btn-ink {
+    border-radius: 9999px;
+    background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.16) 0%, rgba(255, 255, 255, 0) 55%);
+    box-shadow:
+      inset 0 1px 0 0 rgba(255, 255, 255, 0.24),
+      inset 0 -1px 0 0 rgba(0, 0, 0, 0.3),
+      0 8px 18px -8px rgba(9, 9, 11, 0.5),
+      0 1px 2px rgba(9, 9, 11, 0.18);
+  }
+  .dark .btn-ink {
+    background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.85) 0%, rgba(255, 255, 255, 0) 60%);
+    box-shadow:
+      inset 0 1px 0 0 rgba(255, 255, 255, 0.95),
+      inset 0 -1px 0 0 rgba(0, 0, 0, 0.1),
+      0 10px 24px -10px rgba(0, 0, 0, 0.8),
+      0 0 0 0.5px rgba(255, 255, 255, 0.25);
+  }
+  .btn-ink:disabled {
+    box-shadow: none;
+  }
+
+  .btn-glass {
+    border-radius: 9999px;
+    border: 1px solid var(--line-border);
+    background-color: var(--btn-glass-fill);
+    box-shadow:
+      var(--card-specular),
+      0 1px 2px rgba(15, 23, 42, 0.05);
+  }
+  .btn-glass:hover:not(:disabled) {
+    background-color: var(--btn-glass-fill-hover);
+  }
+
+  .btn-tint {
+    border-radius: 9999px;
+    background-color: var(--btn-tint-fill);
+    box-shadow: inset 0 1px 0 0 rgba(255, 255, 255, 0.45);
+  }
+  .dark .btn-tint {
+    box-shadow: inset 0 1px 0 0 rgba(255, 255, 255, 0.06);
+  }
+  .btn-tint:hover:not(:disabled) {
+    background-color: var(--btn-tint-fill-hover);
+  }
+
+  /* ── 6) Segmented Control / ชิปตัวกรอง ── */
+  .seg {
+    border-radius: 9999px;
+    background-color: var(--seg-track);
+    box-shadow: inset 0 1px 2px rgba(15, 23, 42, 0.06), inset 0 0 0 0.5px var(--line-border);
+  }
+  .dark .seg {
+    box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.35), inset 0 0 0 0.5px var(--line-border);
+  }
+
+  .seg-thumb {
+    background-color: var(--seg-thumb);
+    box-shadow:
+      inset 0 1px 0 0 rgba(255, 255, 255, 1),
+      0 0 0 0.5px rgba(15, 23, 42, 0.06),
+      0 3px 10px -3px rgba(15, 23, 42, 0.2);
+  }
+  .dark .seg-thumb {
+    box-shadow:
+      inset 0 1px 0 0 rgba(255, 255, 255, 0.18),
+      0 0 0 0.5px rgba(255, 255, 255, 0.06),
+      0 3px 10px -3px rgba(0, 0, 0, 0.6);
+  }
+
+  /* เลนส์ไฮไลต์ของแท็บที่เลือกในแถบนำทางลอย */
+  .nav-lens {
+    background-color: var(--lens-fill);
+    box-shadow:
+      inset 0 1px 0 0 rgba(255, 255, 255, 0.9),
+      0 0 0 0.5px rgba(15, 23, 42, 0.05),
+      0 2px 8px -2px rgba(15, 23, 42, 0.14);
+  }
+  .dark .nav-lens {
+    box-shadow:
+      inset 0 1px 0 0 rgba(255, 255, 255, 0.16),
+      0 2px 8px -2px rgba(0, 0, 0, 0.5);
+  }
+
+  .brand-mark {
+    background-image: linear-gradient(160deg, #3f3f46 0%, #09090b 70%);
+    box-shadow:
+      inset 0 1px 0 0 rgba(255, 255, 255, 0.28),
+      0 4px 10px -4px rgba(9, 9, 11, 0.55);
+  }
+  .dark .brand-mark {
+    background-image: linear-gradient(160deg, #ffffff 0%, #d4d4d8 80%);
+    box-shadow:
+      inset 0 1px 0 0 rgba(255, 255, 255, 1),
+      0 4px 12px -4px rgba(0, 0, 0, 0.8);
+  }
+}
+
+/* ── backdrop-filter เฉพาะเมื่อเบราว์เซอร์รองรับ (มี -webkit- คู่เสมอ) ── */
+@supports ((-webkit-backdrop-filter: blur(1px)) or (backdrop-filter: blur(1px))) {
+  .glass {
+    background-color: var(--glass-fill-blur);
+    -webkit-backdrop-filter: blur(22px) saturate(180%);
+    backdrop-filter: blur(22px) saturate(180%);
+  }
+  .glass-bar {
+    background-color: var(--glass-bar-blur);
+    -webkit-backdrop-filter: blur(20px) saturate(170%);
+    backdrop-filter: blur(20px) saturate(170%);
+  }
+  .glass-sheet {
+    background-color: var(--glass-sheet-blur);
+    -webkit-backdrop-filter: blur(34px) saturate(180%);
+    backdrop-filter: blur(34px) saturate(180%);
+  }
+}
+
+/* ลดความโปร่งใส: ปิดการเบลอทั้งหมดและใช้พื้นทึบ */
+@media (prefers-reduced-transparency: reduce) {
+  .glass,
+  .glass-bar,
+  .glass-sheet {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+  .glass::before,
+  .glass-sheet::before {
+    opacity: 0.5;
+  }
+}
+
+/* มุมโค้งแบบ Continuous (Squircle) สำหรับเบราว์เซอร์ที่รองรับ — Safari ปัจจุบันจะใช้ border-radius ปกติ */
+@supports (corner-shape: squircle) {
+  .glass-card,
+  .glass-sheet,
+  .seg {
+    corner-shape: squircle;
+  }
 }
 
 /* ป้องกัน iOS Safari / PWA ซูมหน้าจออัตโนมัติเมื่อแตะช่องกรอก */
@@ -98,27 +475,50 @@ label {
   touch-action: manipulation;
 }
 
+input:focus,
+select:focus,
+textarea:focus {
+  box-shadow: 0 0 0 4px rgba(24, 24, 27, 0.07);
+}
+.dark input:focus,
+.dark select:focus,
+.dark textarea:focus {
+  box-shadow: 0 0 0 4px rgba(255, 255, 255, 0.07);
+}
+input.bg-transparent:focus {
+  box-shadow: none;
+}
+
+/* ── ปุ่มกดแบบยืดหยุ่น: กดลงเร็ว (ease-out) ปล่อยแล้วเด้งกลับนุ่มๆ (spring overshoot) ── */
 button:not(:disabled) {
   cursor: pointer;
   transition:
-    transform 140ms var(--ease-out-expo),
-    opacity 140ms var(--ease-out-expo),
-    background-color 150ms var(--ease-out-expo),
-    border-color 150ms var(--ease-out-expo),
-    color 150ms var(--ease-out-expo);
+    transform 460ms var(--ease-spring),
+    opacity 160ms var(--ease-out-expo),
+    background-color 180ms var(--ease-out-expo),
+    border-color 180ms var(--ease-out-expo),
+    box-shadow 220ms var(--ease-out-expo),
+    color 160ms var(--ease-out-expo);
 }
 
 button:not(:disabled):active {
-  transform: scale3d(0.98, 0.98, 1);
+  transform: scale3d(0.95, 0.95, 1);
+  transition-duration: 110ms, 110ms, 110ms, 110ms, 110ms, 110ms;
+  transition-timing-function: var(--ease-out-expo);
+}
+
+/* ปุ่มเต็มความกว้างยุบน้อยลงเพื่อไม่ให้ดูกระตุก */
+button.w-full:not(:disabled):active {
+  transform: scale3d(0.975, 0.975, 1);
 }
 
 [role="button"] {
   cursor: pointer;
-  transition: opacity 120ms ease-out, background-color 140ms ease-out;
+  transition: opacity 120ms ease-out, background-color 160ms ease-out;
 }
 
 [role="button"]:active {
-  opacity: 0.82;
+  opacity: 0.8;
 }
 
 button:focus-visible,
@@ -139,8 +539,19 @@ textarea:focus-visible,
   padding-bottom: max(0.875rem, env(safe-area-inset-bottom, 0px));
 }
 
+/* พื้นที่ว่างด้านล่างเนื้อหา = ความสูงแถบนำทางลอย + ระยะห่างจากขอบ + ช่องหายใจ */
 .pb-nav-safe {
-  padding-bottom: calc(5.75rem + env(safe-area-inset-bottom, 0px));
+  padding-bottom: calc(var(--nav-height) + var(--nav-gap) + 1.75rem);
+}
+
+.nav-float {
+  bottom: var(--nav-gap);
+}
+
+@media (min-width: 768px) {
+  .pb-nav-safe {
+    padding-bottom: 2rem;
+  }
 }
 
 .scroll-touch {
@@ -162,35 +573,45 @@ textarea:focus-visible,
   contain: layout style;
 }
 
-/* ── GPU-Composited 60/120fps Animations (transform & opacity เท่านั้น) ── */
-@keyframes sheetSlideUp {
-  from {
-    opacity: 0;
-    transform: translate3d(0, 32px, 0);
+/* ── GPU-Composited Animations (transform & opacity เท่านั้น) ── */
+
+/* Sheet เด้งขึ้นแบบสปริง: พุ่งขึ้นเลยตำแหน่งเล็กน้อยแล้วค่อยนิ่ง
+   (แผ่นยื่นเลยขอบล่างจอ 24px ไว้แล้ว จึงไม่เห็นช่องว่างตอนเด้ง) */
+@keyframes sheetSpringUp {
+  0% {
+    transform: translate3d(0, 100%, 0);
+    animation-timing-function: cubic-bezier(0.2, 0.85, 0.35, 1);
   }
-  to {
-    opacity: 1;
+  68% {
+    transform: translate3d(0, -9px, 0);
+    animation-timing-function: cubic-bezier(0.45, 0, 0.4, 1);
+  }
+  100% {
     transform: translate3d(0, 0, 0);
   }
 }
 
 @keyframes sheetSlideDown {
   from {
-    opacity: 1;
     transform: translate3d(0, 0, 0);
   }
   to {
-    opacity: 0;
-    transform: translate3d(0, 32px, 0);
+    transform: translate3d(0, 100%, 0);
   }
 }
 
 @keyframes dialogPop {
-  from {
+  0% {
     opacity: 0;
-    transform: translate3d(0, 8px, 0) scale3d(0.97, 0.97, 1);
+    transform: translate3d(0, 10px, 0) scale3d(0.94, 0.94, 1);
+    animation-timing-function: cubic-bezier(0.2, 0.85, 0.35, 1);
   }
-  to {
+  65% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale3d(1.012, 1.012, 1);
+    animation-timing-function: cubic-bezier(0.45, 0, 0.4, 1);
+  }
+  100% {
     opacity: 1;
     transform: translate3d(0, 0, 0) scale3d(1, 1, 1);
   }
@@ -203,7 +624,7 @@ textarea:focus-visible,
   }
   to {
     opacity: 0;
-    transform: translate3d(0, 8px, 0) scale3d(0.97, 0.97, 1);
+    transform: translate3d(0, 8px, 0) scale3d(0.96, 0.96, 1);
   }
 }
 
@@ -228,7 +649,7 @@ textarea:focus-visible,
 @keyframes tabFadeIn {
   from {
     opacity: 0;
-    transform: translate3d(0, 4px, 0);
+    transform: translate3d(0, 6px, 0);
   }
   to {
     opacity: 1;
@@ -236,55 +657,70 @@ textarea:focus-visible,
   }
 }
 
-@keyframes toastSlideIn {
-  from {
+@keyframes toastDrop {
+  0% {
     opacity: 0;
-    transform: translate3d(0, -10px, 0) scale3d(0.98, 0.98, 1);
+    transform: translate3d(0, -18px, 0) scale3d(0.9, 0.9, 1);
+    animation-timing-function: cubic-bezier(0.2, 0.85, 0.35, 1);
   }
-  to {
+  60% {
+    opacity: 1;
+    transform: translate3d(0, 2px, 0) scale3d(1.02, 1.02, 1);
+    animation-timing-function: cubic-bezier(0.45, 0, 0.4, 1);
+  }
+  100% {
     opacity: 1;
     transform: translate3d(0, 0, 0) scale3d(1, 1, 1);
   }
 }
 
 .animate-sheet {
-  will-change: transform, opacity;
+  will-change: transform;
   backface-visibility: hidden;
-  animation: sheetSlideUp 240ms var(--ease-out-expo) both;
+  animation: sheetSpringUp 520ms both;
 }
 
 .animate-sheet-exit {
-  will-change: transform, opacity;
+  will-change: transform;
   backface-visibility: hidden;
-  animation: sheetSlideDown 170ms ease-in both;
+  animation: sheetSlideDown 230ms cubic-bezier(0.5, 0, 0.75, 0) both;
 }
 
 @media (min-width: 768px) {
   .animate-sheet {
-    animation: dialogPop 200ms var(--ease-out-expo) both;
+    will-change: transform, opacity;
+    animation: dialogPop 380ms both;
   }
   .animate-sheet-exit {
-    animation: dialogPopOut 150ms ease-in both;
+    will-change: transform, opacity;
+    animation: dialogPopOut 180ms ease-in both;
   }
 }
 
 .animate-backdrop {
   will-change: opacity;
-  animation: fadeInBackdrop 190ms var(--ease-out-expo) both;
+  animation: fadeInBackdrop 260ms var(--ease-out-expo) both;
 }
 
 .animate-backdrop-exit {
   will-change: opacity;
-  animation: fadeOutBackdrop 160ms ease-in both;
+  animation: fadeOutBackdrop 220ms ease-in both;
 }
 
 .animate-tab {
-  animation: tabFadeIn 150ms var(--ease-out-expo) both;
+  animation: tabFadeIn 180ms var(--ease-out-expo) both;
 }
 
 .animate-toast {
   will-change: transform, opacity;
-  animation: toastSlideIn 200ms var(--ease-out-expo) both;
+  animation: toastDrop 420ms both;
+}
+
+/* เลนส์แท็บ: เปลี่ยนแท็บด้วย opacity + scale (GPU) */
+.nav-lens {
+  transition:
+    opacity 220ms var(--ease-out-expo),
+    scale 420ms var(--ease-spring);
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -296,6 +732,7 @@ textarea:focus-visible,
     scroll-behavior: auto !important;
   }
   button:not(:disabled):active,
+  button.w-full:not(:disabled):active,
   [role="button"]:active {
     transform: none;
     opacity: 1;

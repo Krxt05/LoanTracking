@@ -70,7 +70,7 @@ export const CustomerCard = memo(function CustomerCard({
                 onQuickLend(customer);
               }}
               aria-label={`ปล่อยกู้ซ้ำให้ ${customer.name}`}
-              className="flex h-10 items-center gap-1 rounded-xl border border-hairline bg-surface px-3 text-xs font-semibold text-zinc-900 hover:bg-subtle dark:text-zinc-100"
+              className="flex h-10 items-center gap-1 btn-glass px-3 text-xs font-semibold text-zinc-900 hover:bg-subtle dark:text-zinc-100"
             >
               <Plus className="h-3.5 w-3.5 stroke-[2]" />
               <span>กู้ซ้ำ</span>

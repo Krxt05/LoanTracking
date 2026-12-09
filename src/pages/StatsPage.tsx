@@ -85,8 +85,8 @@ export function StatsPage({ loans, summary, capital, onSelectLoan }: StatsPagePr
           </div>
         </div>
 
-        <div className="mt-5 grid grid-cols-2 gap-px border-y border-hairline bg-hairline sm:grid-cols-4">
-          <div className="bg-canvas py-3.5 pr-3 sm:px-5 sm:py-4 sm:first:pl-0">
+        <div className="mt-5 grid grid-cols-2 overflow-hidden glass-card sm:grid-cols-4">
+          <div className="bg-transparent px-4 py-3.5 border-b border-r border-hairline sm:border-b-0 sm:px-5 sm:py-4">
             <div className="text-xs font-medium text-zinc-500 dark:text-zinc-400">
               ดอกและค่าปรับรับแล้ว
             </div>
@@ -94,7 +94,7 @@ export function StatsPage({ loans, summary, capital, onSelectLoan }: StatsPagePr
               +{formatBaht(summary.paidInterest)}
             </div>
           </div>
-          <div className="bg-canvas py-3.5 pl-3.5 sm:px-5 sm:py-4">
+          <div className="bg-transparent px-4 py-3.5 border-b border-hairline sm:border-b-0 sm:border-r sm:px-5 sm:py-4">
             <div className="text-xs font-medium text-zinc-500 dark:text-zinc-400">
               หักเงินต้นโดนบิด
             </div>
@@ -109,7 +109,7 @@ export function StatsPage({ loans, summary, capital, onSelectLoan }: StatsPagePr
               −{formatBaht(summary.scamPrincipal)}
             </div>
           </div>
-          <div className="bg-canvas py-3.5 pr-3 sm:px-5 sm:py-4">
+          <div className="bg-transparent px-4 py-3.5 border-r border-hairline sm:px-5 sm:py-4">
             <div className="text-xs font-medium text-zinc-500 dark:text-zinc-400">
               ถอนไปใช้ / ตัดเก็บแล้ว
             </div>
@@ -117,7 +117,7 @@ export function StatsPage({ loans, summary, capital, onSelectLoan }: StatsPagePr
               {formatBaht(summary.withdrawn)}
             </div>
           </div>
-          <div className="bg-canvas py-3.5 pl-3.5 sm:py-4 sm:pr-0 sm:pl-5">
+          <div className="bg-transparent px-4 py-3.5 sm:px-5 sm:py-4">
             <div className="text-xs font-medium text-zinc-500 dark:text-zinc-400">
               ดอกรอเก็บในมือลูกค้า
             </div>
@@ -130,11 +130,11 @@ export function StatsPage({ loans, summary, capital, onSelectLoan }: StatsPagePr
 
       {/* ── 2. กราฟคู่ขนานบน Desktop (พอร์ตสุทธิ & กระแสเงินสดรายวัน) ── */}
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
-        <section className="min-w-0 rounded-2xl border border-hairline bg-surface p-5">
+        <section className="min-w-0 glass-card p-5">
           <PortfolioChart series={portfolioSeries} initialCapital={capital} />
         </section>
 
-        <section className="min-w-0 rounded-2xl border border-hairline bg-surface p-5">
+        <section className="min-w-0 glass-card p-5">
           <CashflowChart
             points={cashflowSeries}
             loans={loans}
@@ -146,7 +146,7 @@ export function StatsPage({ loans, summary, capital, onSelectLoan }: StatsPagePr
       {/* ── 3. สัดส่วนเงิน & ดอกสำรองความเสี่ยง + ตารางสรุปรายรอบ ── */}
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
         {/* ซ้าย: สัดส่วนเงิน & ความเสี่ยงลูกหนี้ต่อดอก */}
-        <section className="space-y-4 rounded-2xl border border-hairline bg-surface p-5 lg:col-span-5">
+        <section className="space-y-4 glass-card p-5 lg:col-span-5">
           <div className="flex items-baseline justify-between gap-2">
             <h2 className="text-sm font-bold text-zinc-950 dark:text-zinc-50">
               โครงสร้างเงินในพอร์ต
@@ -248,7 +248,7 @@ export function StatsPage({ loans, summary, capital, onSelectLoan }: StatsPagePr
         </section>
 
         {/* ขวา: ตารางสรุปผลงานรายสัปดาห์ / รายเดือน */}
-        <section className="overflow-hidden rounded-2xl border border-hairline bg-surface lg:col-span-7">
+        <section className="overflow-hidden glass-card lg:col-span-7">
           <div className="flex items-center justify-between border-b border-hairline px-5 py-3.5">
             <h2 className="text-sm font-bold text-zinc-950 dark:text-zinc-50">
               สรุปผลงานตามรอบเวลา

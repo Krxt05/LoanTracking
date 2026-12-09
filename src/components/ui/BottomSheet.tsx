@@ -1,5 +1,5 @@
 // ─────────────────────────────────────────────────────────────
-// components/ui/BottomSheet.tsx — แผ่น Bottom Sheet บนมือถือ / Clean Dialog บนจอใหญ่ (60fps GPU Enter/Exit)
+// components/ui/BottomSheet.tsx — แผ่น Bottom Sheet กระจก Liquid Glass บนมือถือ / Dialog กระจกบนจอใหญ่ (เด้งเปิดแบบสปริง GPU transform เท่านั้น)
 // ─────────────────────────────────────────────────────────────
 import React, { useEffect, useState } from 'react';
 import { X } from 'lucide-react';
@@ -22,6 +22,9 @@ function prefersReducedMotion(): boolean {
     window.matchMedia('(prefers-reduced-motion: reduce)').matches
   );
 }
+
+/** ต้องตรงกับความยาว .animate-sheet-exit ใน index.css (230ms) */
+const EXIT_MS = 230;
 
 export function BottomSheet({
   open,
@@ -52,7 +55,7 @@ export function BottomSheet({
     const timer = window.setTimeout(() => {
       setRendered(false);
       setClosing(false);
-    }, 170);
+    }, EXIT_MS);
     return () => window.clearTimeout(timer);
   }, [open, rendered]);
 
@@ -84,27 +87,28 @@ export function BottomSheet({
     >
       <div
         className={cn(
-          'fixed inset-0 bg-black/55 backdrop-blur-[2px]',
+          'fixed inset-0 bg-[var(--scrim)]',
           closing ? 'animate-backdrop-exit' : 'animate-backdrop'
         )}
         onClick={onClose}
       />
 
+      {/* แผ่นกระจก: บนมือถือยื่นเลยขอบล่างจอ 24px (-mb-6 pb-6) เพื่อให้เด้งสปริงได้โดยไม่เห็นช่องว่าง */}
       <div
         className={cn(
-          'relative z-10 flex max-h-[92dvh] w-full flex-col overflow-hidden rounded-t-2xl border border-hairline bg-surface shadow-2xl md:rounded-2xl',
+          'glass-sheet relative z-10 -mb-6 flex max-h-[calc(92dvh_+_1.5rem)] w-full flex-col overflow-hidden rounded-t-[30px] pb-6 md:mb-0 md:max-h-[88dvh] md:rounded-[28px] md:pb-0',
           closing ? 'animate-sheet-exit' : 'animate-sheet',
           maxWidthClass
         )}
         onClick={(e) => e.stopPropagation()}
       >
         {/* Drag handle สำหรับมือถือ */}
-        <div className="flex justify-center pt-2.5 pb-1 md:hidden">
-          <div className="h-1 w-10 rounded-full bg-zinc-300 dark:bg-zinc-700" />
+        <div className="flex justify-center pt-2 pb-1 md:hidden">
+          <div className="h-[5px] w-9 rounded-full bg-zinc-900/20 dark:bg-white/25" />
         </div>
 
         {/* Header */}
-        <div className="flex items-center justify-between gap-3 border-b border-hairline px-5 pt-2.5 pb-3.5 md:pt-4">
+        <div className="flex items-center justify-between gap-3 px-5 pt-2 pb-3 md:pt-4">
           <div className="min-w-0">
             <h2 className="truncate text-base font-bold text-zinc-950 dark:text-zinc-50">
               {title}
@@ -122,21 +126,26 @@ export function BottomSheet({
               type="button"
               onClick={onClose}
               aria-label="ปิดหน้าต่าง"
-              className="flex h-10 w-10 items-center justify-center rounded-xl text-zinc-500 hover:bg-subtle hover:text-zinc-950 dark:text-zinc-400 dark:hover:text-zinc-100"
+              className="btn-tint flex h-9 w-9 items-center justify-center text-zinc-600 hover:text-zinc-950 dark:text-zinc-300 dark:hover:text-zinc-50"
             >
-              <X className="h-5 w-5 stroke-[1.8]" />
+              <X className="h-[18px] w-[18px] stroke-[2]" />
             </button>
           </div>
         </div>
 
         {/* Content */}
-        <div className="scroll-touch flex-1 overflow-y-auto overscroll-contain px-5 py-4">
+        <div
+          className={cn(
+            'scroll-touch flex-1 overflow-y-auto overscroll-contain px-5 pt-1 pb-4',
+            !footer && 'pb-safe'
+          )}
+        >
           {children}
         </div>
 
         {/* Footer */}
         {footer && (
-          <div className="pb-safe border-t border-hairline bg-canvas/85 px-5 pt-3.5">
+          <div className="glass-sheet-footer pb-safe px-5 pt-3.5">
             {footer}
           </div>
         )}

@@ -127,7 +127,7 @@ export function LoanDetailSheet({
           <button
             type="button"
             onClick={() => setIsEditing((v) => !v)}
-            className="h-9 rounded-xl border border-hairline bg-surface px-3 text-xs font-semibold text-zinc-700 hover:bg-subtle dark:text-zinc-200"
+            className="h-9 btn-glass px-3 text-xs font-semibold text-zinc-700 hover:bg-subtle dark:text-zinc-200"
           >
             {isEditing ? 'ยกเลิก' : 'แก้ไข'}
           </button>
@@ -139,7 +139,7 @@ export function LoanDetailSheet({
             type="button"
             disabled={busy}
             onClick={handleSave}
-            className="h-12 w-full rounded-xl bg-zinc-950 text-sm font-bold text-white disabled:opacity-45 dark:bg-zinc-100 dark:text-zinc-950"
+            className="h-12 w-full btn-ink bg-zinc-950 text-sm font-bold text-white disabled:opacity-45 dark:bg-zinc-100 dark:text-zinc-950"
           >
             {busy ? 'กำลังบันทึก…' : 'บันทึกการแก้ไข'}
           </button>
@@ -164,7 +164,7 @@ export function LoanDetailSheet({
                   onClose();
                   onOpenSettle(viewLoan, 'ชำระแล้ว');
                 }}
-                className="h-12 rounded-xl bg-zinc-950 text-sm font-bold text-white hover:bg-zinc-800 disabled:opacity-45 dark:bg-zinc-100 dark:text-zinc-950 dark:hover:bg-zinc-200"
+                className="h-12 btn-ink bg-zinc-950 text-sm font-bold text-white hover:bg-zinc-800 disabled:opacity-45 dark:bg-zinc-100 dark:text-zinc-950 dark:hover:bg-zinc-200"
               >
                 ปิดยอด (<span className="num">{formatBaht(viewLoan.totalExpected)}</span>)
               </button>
@@ -176,7 +176,7 @@ export function LoanDetailSheet({
                   onClose();
                   onOpenReminder(viewLoan);
                 }}
-                className="col-span-2 h-11 rounded-xl border border-hairline bg-surface text-xs font-semibold text-zinc-800 hover:bg-subtle dark:text-zinc-200"
+                className="col-span-2 h-11 btn-glass text-xs font-semibold text-zinc-800 hover:bg-subtle dark:text-zinc-200"
               >
                 ส่งข้อความทวง Messenger
               </button>
@@ -187,7 +187,7 @@ export function LoanDetailSheet({
                   onClose();
                   onOpenSettle(viewLoan, 'โดนบิด');
                 }}
-                className="h-11 rounded-xl border border-hairline bg-surface text-xs font-semibold text-red-600 hover:bg-red-500/10 disabled:opacity-45 dark:text-red-400"
+                className="h-11 btn-glass text-xs font-semibold text-red-600 hover:bg-red-500/10 disabled:opacity-45 dark:text-red-400"
               >
                 โดนบิด
               </button>
@@ -313,7 +313,7 @@ export function LoanDetailSheet({
                 onClose();
                 onOpenCustomer(viewLoan.name);
               }}
-              className="flex min-h-[44px] w-full items-center justify-between rounded-xl border border-hairline bg-surface px-3.5 py-2.5 text-xs font-semibold text-zinc-800 hover:bg-subtle dark:text-zinc-200"
+              className="flex min-h-[44px] w-full items-center justify-between btn-glass px-3.5 py-2.5 text-xs font-semibold text-zinc-800 hover:bg-subtle dark:text-zinc-200"
             >
               <span>ดูประวัติการกู้ทั้งหมดของ {viewLoan.name}</span>
               <ChevronRight className="h-4 w-4 text-zinc-400" />

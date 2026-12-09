@@ -131,7 +131,7 @@ export function ReminderSheet({
               setDraft(template);
               setIsEditingTemplate((v) => !v);
             }}
-            className="h-9 rounded-xl border border-hairline bg-surface px-3 text-xs font-semibold text-zinc-700 hover:bg-subtle dark:text-zinc-200"
+            className="h-9 btn-glass px-3 text-xs font-semibold text-zinc-700 hover:bg-subtle dark:text-zinc-200"
           >
             {isEditingTemplate ? 'ดูตัวอย่าง' : 'แก้ข้อความหลัก'}
           </button>
@@ -143,7 +143,7 @@ export function ReminderSheet({
             type="button"
             disabled={isSaving || !draft.trim()}
             onClick={handleSaveTemplate}
-            className="h-12 w-full rounded-xl bg-zinc-950 text-sm font-bold text-white disabled:opacity-45 dark:bg-zinc-100 dark:text-zinc-950"
+            className="h-12 w-full btn-ink bg-zinc-950 text-sm font-bold text-white disabled:opacity-45 dark:bg-zinc-100 dark:text-zinc-950"
           >
             {isSaving ? 'กำลังบันทึก…' : 'บันทึกข้อความ'}
           </button>
@@ -152,7 +152,7 @@ export function ReminderSheet({
             <button
               type="button"
               onClick={handleCopy}
-              className="flex h-12 items-center justify-center gap-1.5 rounded-xl border border-hairline bg-surface text-sm font-semibold text-zinc-900 hover:bg-subtle dark:text-zinc-100"
+              className="flex h-12 items-center justify-center gap-1.5 btn-glass text-sm font-semibold text-zinc-900 hover:bg-subtle dark:text-zinc-100"
             >
               <Copy className="h-4 w-4 stroke-[1.9]" />
               <span>คัดลอก</span>
@@ -160,7 +160,7 @@ export function ReminderSheet({
             <button
               type="button"
               onClick={handleShareMessenger}
-              className="flex h-12 items-center justify-center gap-1.5 rounded-xl bg-zinc-950 text-sm font-bold text-white hover:bg-zinc-800 dark:bg-zinc-100 dark:text-zinc-950 dark:hover:bg-zinc-200"
+              className="flex h-12 items-center justify-center gap-1.5 btn-ink bg-zinc-950 text-sm font-bold text-white hover:bg-zinc-800 dark:bg-zinc-100 dark:text-zinc-950 dark:hover:bg-zinc-200"
             >
               <Send className="h-4 w-4 stroke-[1.9]" />
               <span>ส่ง Messenger</span>

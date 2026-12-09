@@ -18,7 +18,7 @@ export const Toast = memo(function Toast({ toast }: { toast: ToastState | null }
     >
       <div
         key={toast.id}
-        className="animate-toast pointer-events-auto flex max-w-md items-center gap-2.5 rounded-xl border border-zinc-800 bg-zinc-950 px-4 py-2.5 text-sm font-medium text-zinc-50 shadow-lg dark:border-zinc-200 dark:bg-zinc-100 dark:text-zinc-950"
+        className="animate-toast pointer-events-auto flex max-w-md items-center gap-2.5 glass rounded-full px-4 py-2.5 text-sm font-semibold text-zinc-950 dark:text-zinc-50"
       >
         <span
           className={cn(

@@ -1,5 +1,5 @@
 // ─────────────────────────────────────────────────────────────
-// components/layout/AppNavigation.tsx — โครงนำทาง Editorial Monochrome (ปุ่มนิ้วเดียวบน iPhone + Sidebar บนจอใหญ่)
+// components/layout/AppNavigation.tsx — โครงนำทาง Liquid Glass (แถบหัวกระจก + แคปซูลนำทางลอยบน iPhone + Sidebar กระจกบนจอใหญ่)
 // ─────────────────────────────────────────────────────────────
 import { memo } from 'react';
 import {
@@ -134,12 +134,12 @@ export const TopHeader = memo(function TopHeader({
   }
 
   return (
-    <header className="pt-safe sticky top-0 z-30 border-b border-hairline bg-canvas/90 backdrop-blur-md">
+    <header className="glass-bar pt-safe sticky top-0 z-30">
       <div className="mx-auto flex h-14 max-w-6xl items-center justify-between px-4 md:px-8">
         {/* Left: Mobile Brand + Unobtrusive Sync/Write Subtitle / Desktop Page Title */}
         <div className="flex min-w-0 items-center gap-3">
           <div className="flex min-w-0 items-center gap-2.5 md:hidden">
-            <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-zinc-950 text-xs font-bold text-white dark:bg-zinc-100 dark:text-zinc-950">
+            <span className="brand-mark flex h-8 w-8 shrink-0 items-center justify-center rounded-[10px] text-xs font-bold text-white dark:text-zinc-950">
               P
             </span>
             <div className="min-w-0">
@@ -151,7 +151,7 @@ export const TopHeader = memo(function TopHeader({
                   <button
                     type="button"
                     onClick={onRetryWrites}
-                    className="flex items-center gap-1 text-[11px] leading-tight font-semibold text-red-600 underline underline-offset-2 dark:text-red-400"
+                    className="mt-0.5 flex items-center gap-1 rounded-full bg-red-500/10 px-1.5 py-px text-[11px] leading-tight font-semibold text-red-600 dark:bg-red-500/15 dark:text-red-400"
                   >
                     <span className={cn('h-1.5 w-1.5 shrink-0 rounded-full', statusDotClass)} />
                     <span className="truncate">{mobileStatusText}</span>
@@ -195,7 +195,7 @@ export const TopHeader = memo(function TopHeader({
               <button
                 type="button"
                 onClick={onRetryWrites}
-                className="mr-1.5 hidden items-center gap-1.5 rounded-lg bg-red-500/10 px-2.5 py-1 text-xs font-semibold text-red-600 hover:bg-red-500/15 sm:inline-flex dark:text-red-400"
+                className="mr-1.5 hidden items-center gap-1.5 rounded-full bg-red-500/10 px-3 py-1.5 text-xs font-semibold text-red-600 hover:bg-red-500/15 sm:inline-flex dark:text-red-400"
               >
                 <span className="h-1.5 w-1.5 rounded-full bg-red-500" />
                 <span>{desktopStatusText}</span>
@@ -222,7 +222,7 @@ export const TopHeader = memo(function TopHeader({
             type="button"
             onClick={onToggleTheme}
             aria-label="สลับโหมดสว่าง/มืด"
-            className="flex h-10 w-10 items-center justify-center rounded-xl text-zinc-600 hover:bg-zinc-200/60 hover:text-zinc-950 md:h-9 md:w-9 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-zinc-100"
+            className="btn-glass flex h-10 w-10 items-center justify-center text-zinc-600 hover:text-zinc-950 md:h-9 md:w-9 dark:text-zinc-300 dark:hover:text-zinc-50"
           >
             {isDark ? (
               <Sun className="h-[18px] w-[18px] stroke-[1.8]" />
@@ -236,7 +236,7 @@ export const TopHeader = memo(function TopHeader({
             onClick={onRefresh}
             disabled={isSyncing}
             aria-label="รีเฟรชข้อมูล"
-            className="flex h-10 w-10 items-center justify-center rounded-xl text-zinc-600 hover:bg-zinc-200/60 hover:text-zinc-950 disabled:opacity-40 md:h-9 md:w-9 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-zinc-100"
+            className="btn-glass flex h-10 w-10 items-center justify-center text-zinc-600 hover:text-zinc-950 disabled:opacity-40 md:h-9 md:w-9 dark:text-zinc-300 dark:hover:text-zinc-50"
           >
             <RefreshCw className={cn('h-[18px] w-[18px] stroke-[1.8]', isSyncing && 'animate-spin')} />
           </button>
@@ -246,7 +246,7 @@ export const TopHeader = memo(function TopHeader({
             onPointerEnter={() => onPreloadAction?.('withdraw')}
             onTouchStart={() => onPreloadAction?.('withdraw')}
             onClick={onWithdraw}
-            className="flex h-10 items-center gap-1.5 rounded-xl border border-hairline bg-surface px-3 text-xs font-semibold text-zinc-800 hover:bg-zinc-50 md:h-9 dark:text-zinc-200 dark:hover:bg-zinc-800/80"
+            className="btn-glass flex h-10 items-center gap-1.5 px-3.5 text-xs font-semibold text-zinc-800 md:h-9 dark:text-zinc-100"
           >
             <ArrowDownToLine className="h-3.5 w-3.5 stroke-[1.9]" />
             <span>เบิกออก</span>
@@ -257,7 +257,7 @@ export const TopHeader = memo(function TopHeader({
             onPointerEnter={() => onPreloadAction?.('newLoan')}
             onTouchStart={() => onPreloadAction?.('newLoan')}
             onClick={onNewLoan}
-            className="hidden h-9 items-center gap-1.5 rounded-xl bg-zinc-950 px-3.5 text-xs font-semibold text-white hover:bg-zinc-800 md:flex dark:bg-zinc-100 dark:text-zinc-950 dark:hover:bg-zinc-200"
+            className="btn-ink hidden h-9 items-center gap-1.5 bg-zinc-950 px-4 text-xs font-semibold text-white md:flex dark:bg-zinc-100 dark:text-zinc-950"
           >
             <Plus className="h-3.5 w-3.5 stroke-[2.2]" />
             <span>ปล่อยกู้</span>
@@ -317,10 +317,11 @@ export const DesktopSidebar = memo(function DesktopSidebar({
                 : 'เชื่อมต่อชีตปกติ';
 
   return (
-    <aside className="sticky top-0 hidden h-dvh w-60 shrink-0 flex-col border-r border-hairline bg-canvas p-4 md:flex">
+    <aside className="sticky top-0 hidden h-dvh w-64 shrink-0 p-3 md:flex">
+      <div className="glass-card flex flex-1 flex-col rounded-[26px] p-4">
       {/* Brand */}
       <div className="mb-6 flex items-center gap-2.5 px-2 pt-1">
-        <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-zinc-950 text-xs font-bold text-white dark:bg-zinc-100 dark:text-zinc-950">
+        <span className="brand-mark flex h-8 w-8 items-center justify-center rounded-[10px] text-xs font-bold text-white dark:text-zinc-950">
           P
         </span>
         <span className="text-sm font-bold tracking-tight text-zinc-950 dark:text-zinc-50">
@@ -333,7 +334,7 @@ export const DesktopSidebar = memo(function DesktopSidebar({
         type="button"
         onPointerEnter={() => onPreloadAction?.('newLoan')}
         onClick={onNewLoan}
-        className="mb-5 flex h-10 w-full items-center justify-center gap-1.5 rounded-xl bg-zinc-950 text-xs font-semibold text-white hover:bg-zinc-800 dark:bg-zinc-100 dark:text-zinc-950 dark:hover:bg-zinc-200"
+        className="btn-ink mb-5 flex h-11 w-full items-center justify-center gap-1.5 bg-zinc-950 text-xs font-semibold text-white dark:bg-zinc-100 dark:text-zinc-950"
       >
         <Plus className="h-4 w-4 stroke-[2.2]" />
         <span>ปล่อยกู้รายการใหม่</span>
@@ -351,10 +352,10 @@ export const DesktopSidebar = memo(function DesktopSidebar({
               onPointerEnter={() => onPreloadTab?.(id)}
               onClick={() => onSelectTab(id)}
               className={cn(
-                'flex h-10 items-center gap-2.5 rounded-xl px-3 text-sm transition-colors',
+                'flex h-10 items-center gap-2.5 rounded-full px-3.5 text-sm',
                 active
-                  ? 'bg-zinc-200/75 font-semibold text-zinc-950 dark:bg-zinc-800/90 dark:text-zinc-50'
-                  : 'font-medium text-zinc-500 hover:bg-zinc-200/40 hover:text-zinc-900 dark:text-zinc-400 dark:hover:bg-zinc-900 dark:hover:text-zinc-200'
+                  ? 'seg-thumb font-semibold text-zinc-950 dark:text-zinc-50'
+                  : 'font-medium text-zinc-500 hover:bg-subtle hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-200'
               )}
             >
               <Icon className="h-4 w-4 stroke-[1.8]" />
@@ -362,10 +363,10 @@ export const DesktopSidebar = memo(function DesktopSidebar({
               {badge > 0 && (
                 <span
                   className={cn(
-                    'num rounded-md px-1.5 py-0.5 text-xs font-semibold',
+                    'num rounded-full px-2 py-0.5 text-xs font-semibold',
                     id === 'today'
                       ? 'bg-red-500/12 text-red-600 dark:bg-red-500/18 dark:text-red-400'
-                      : 'text-zinc-400 dark:text-zinc-500'
+                      : 'text-zinc-500 dark:text-zinc-400'
                   )}
                 >
                   {badge}
@@ -377,9 +378,10 @@ export const DesktopSidebar = memo(function DesktopSidebar({
       </nav>
 
       {/* Quiet Sync Footer */}
-      <div className="mt-auto flex items-center gap-2 px-2 py-1.5 text-xs text-zinc-500 dark:text-zinc-500">
+      <div className="mt-auto flex items-center gap-2 px-2 py-1.5 text-xs text-zinc-500 dark:text-zinc-400">
         <span className={cn('h-1.5 w-1.5 shrink-0 rounded-full', footerDot)} />
         <span className="truncate">{footerLabel}</span>
+      </div>
       </div>
     </aside>
   );
@@ -415,26 +417,34 @@ export const MobileBottomNav = memo(function MobileBottomNav({
         onPointerEnter={() => onPreloadTab?.(id)}
         onClick={() => onSelectTab(id)}
         aria-current={active ? 'page' : undefined}
-        className="relative flex min-h-[50px] flex-1 flex-col items-center justify-center gap-1 py-1.5"
+        className="relative flex h-[52px] min-w-0 flex-1 flex-col items-center justify-center gap-0.5"
       >
+        {/* เลนส์กระจกใต้แท็บที่เลือก (เปลี่ยนด้วย opacity/scale เท่านั้น) */}
+        <span
+          aria-hidden="true"
+          className={cn(
+            'nav-lens pointer-events-none absolute inset-x-0.5 inset-y-0 rounded-full',
+            active ? 'scale-100 opacity-100' : 'scale-75 opacity-0'
+          )}
+        />
         <div className="relative">
           <Icon
             className={cn(
-              'h-5 w-5 transition-colors',
+              'h-[22px] w-[22px] transition-colors',
               active
                 ? 'stroke-[2.1] text-zinc-950 dark:text-zinc-50'
-                : 'stroke-[1.7] text-zinc-400 dark:text-zinc-500'
+                : 'stroke-[1.7] text-zinc-500 dark:text-zinc-400'
             )}
           />
           {showBadge && (
-            <span className="num absolute -top-1.5 -right-3 flex h-4 min-w-4 items-center justify-center rounded-full bg-red-600 px-1 text-[10px] leading-none font-bold text-white ring-2 ring-surface">
+            <span className="num absolute -top-1.5 -right-3 flex h-4 min-w-4 items-center justify-center rounded-full bg-red-600 px-1 text-[10px] leading-none font-bold text-white shadow-sm ring-2 ring-white/90 dark:ring-zinc-900/90">
               {urgentCount > 9 ? '9+' : urgentCount}
             </span>
           )}
         </div>
         <span
           className={cn(
-            'text-[11px] leading-tight',
+            'relative text-[11px] leading-tight',
             active
               ? 'font-semibold text-zinc-950 dark:text-zinc-50'
               : 'font-medium text-zinc-500 dark:text-zinc-400'
@@ -447,11 +457,12 @@ export const MobileBottomNav = memo(function MobileBottomNav({
   };
 
   return (
-    <nav className="pb-safe fixed inset-x-0 bottom-0 z-40 border-t border-hairline bg-surface/95 backdrop-blur-xl md:hidden">
-      <div className="mx-auto flex max-w-md items-center justify-between px-2.5 pt-1.5">
+    <nav className="nav-float pointer-events-none fixed inset-x-0 z-40 px-4 md:hidden">
+      {/* แคปซูลกระจกลอย ห่างจากขอบจอทุกด้าน (บลอเนื้อหาด้านหลังด้วย backdrop-filter) */}
+      <div className="glass pointer-events-auto mx-auto flex h-16 max-w-md items-center justify-between rounded-full px-1.5">
         {leftItems.map(renderTab)}
 
-        {/* ปุ่มกลาง + ขนาด 44x56px กดนิ้วโป้งเดียวแม่นยำ โทน Monochrome คมชัด */}
+        {/* ปุ่มกลาง + ทรงกลม 52px เด่นสุดในแถบ กดนิ้วโป้งเดียวแม่นยำ */}
         <div className="flex flex-1 justify-center px-1">
           <button
             type="button"
@@ -459,9 +470,9 @@ export const MobileBottomNav = memo(function MobileBottomNav({
             onPointerEnter={() => onPreloadAction?.('newLoan')}
             onClick={onNewLoan}
             aria-label="ปล่อยกู้รายการใหม่"
-            className="flex h-11 w-14 items-center justify-center rounded-xl bg-zinc-950 text-white shadow-xs hover:bg-zinc-800 dark:bg-zinc-100 dark:text-zinc-950 dark:hover:bg-zinc-200"
+            className="btn-ink flex h-[52px] w-[52px] items-center justify-center bg-zinc-950 text-white dark:bg-zinc-100 dark:text-zinc-950"
           >
-            <Plus className="h-5 w-5 stroke-[2.4]" />
+            <Plus className="h-6 w-6 stroke-[2.4]" />
           </button>
         </div>
 

@@ -104,7 +104,7 @@ export const LoanRowCard = memo(function LoanRowCard({
               onRemind(loan);
             }}
             aria-label={`ส่งข้อความทวง ${loan.name}`}
-            className="flex h-10 w-10 items-center justify-center rounded-xl border border-hairline bg-surface text-zinc-600 hover:bg-subtle hover:text-zinc-950 dark:text-zinc-300 dark:hover:text-white"
+            className="flex h-10 w-10 items-center justify-center btn-glass text-zinc-600 hover:bg-subtle hover:text-zinc-950 dark:text-zinc-300 dark:hover:text-white"
           >
             <Send className="h-4 w-4 stroke-[1.8]" />
           </button>

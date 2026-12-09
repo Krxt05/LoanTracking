@@ -194,7 +194,7 @@ export function LoansPage({
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder="ค้นหาชื่อ หรือรหัส L050…"
-              className="h-11 w-full rounded-xl border border-hairline bg-surface pr-9 pl-10 text-base text-zinc-950 outline-none focus:border-zinc-900 md:h-10 md:text-sm dark:text-zinc-100 dark:focus:border-zinc-300"
+              className="h-11 w-full btn-glass pr-9 pl-10 text-base text-zinc-950 outline-none focus:border-zinc-900 md:h-10 md:text-sm dark:text-zinc-100 dark:focus:border-zinc-300"
             />
             {query && (
               <button
@@ -212,7 +212,7 @@ export function LoansPage({
             value={sortBy}
             onChange={(e) => setSortBy(e.target.value as LoanSortBy)}
             aria-label="เรียงลำดับ"
-            className="h-11 rounded-xl border border-hairline bg-surface px-3 text-xs font-semibold text-zinc-700 outline-none focus:border-zinc-900 md:h-10 dark:text-zinc-200 dark:focus:border-zinc-300"
+            className="h-11 btn-glass px-3 text-xs font-semibold text-zinc-700 outline-none focus:border-zinc-900 md:h-10 dark:text-zinc-200 dark:focus:border-zinc-300"
           >
             <option value="due-asc">ใกล้ครบก่อน</option>
             <option value="overdue-desc">ค้างนานสุด</option>
@@ -243,7 +243,7 @@ export function LoansPage({
 
       {/* แสดงผล: หมวดรายคน vs หมวดสัญญา */}
       {filter === 'customers' ? (
-        <div className="divide-y divide-hairline overflow-hidden rounded-2xl border border-hairline bg-surface">
+        <div className="divide-y divide-hairline overflow-hidden glass-card">
           {filteredCustomers.map((customer) => (
             <CustomerCard
               key={customer.name}
@@ -261,7 +261,7 @@ export function LoansPage({
       ) : (
         <>
           {/* มือถือ: รายการแบบ Hairline Ledger ต่อเนื่อง */}
-          <div className="divide-y divide-hairline overflow-hidden rounded-2xl border border-hairline bg-surface md:hidden">
+          <div className="divide-y divide-hairline overflow-hidden glass-card md:hidden">
             {filteredLoans.map((loan) => (
               <LoanRowCard
                 key={loan.id}
@@ -278,7 +278,7 @@ export function LoansPage({
           </div>
 
           {/* จอใหญ่ Desktop: ตารางข้อมูลความหนาแน่นสูงสไตล์ Stripe Dashboard */}
-          <div className="hidden overflow-hidden rounded-2xl border border-hairline bg-surface md:block">
+          <div className="hidden overflow-hidden glass-card md:block">
             <table className="w-full border-collapse text-left">
               <thead>
                 <tr className="border-b border-hairline bg-subtle/60 text-xs font-semibold text-zinc-500 dark:text-zinc-400">

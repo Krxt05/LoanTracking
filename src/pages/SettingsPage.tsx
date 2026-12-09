@@ -134,7 +134,7 @@ export function SettingsPage({
         <h2 className="text-xs font-semibold text-zinc-500 dark:text-zinc-400">
           ทุนและบัญชีธนาคาร
         </h2>
-        <div className="divide-y divide-hairline overflow-hidden rounded-2xl border border-hairline bg-surface">
+        <div className="divide-y divide-hairline overflow-hidden glass-card">
           <div className="grid grid-cols-3 divide-x divide-hairline py-4 text-xs">
             <div className="px-4">
               <div className="text-zinc-500 dark:text-zinc-400">ทุนตั้งต้น</div>
@@ -189,14 +189,14 @@ export function SettingsPage({
           )}
         </div>
 
-        <div className="overflow-hidden rounded-2xl border border-hairline bg-surface p-4">
+        <div className="overflow-hidden glass-card p-4">
           <div className="line-clamp-3 rounded-xl border border-hairline bg-canvas p-3.5 text-xs leading-relaxed whitespace-pre-line text-zinc-600 dark:text-zinc-300">
             {reminderTemplate}
           </div>
           <button
             type="button"
             onClick={onOpenTemplateEditor}
-            className="mt-3.5 h-11 w-full rounded-xl bg-zinc-950 text-xs font-semibold text-white hover:bg-zinc-800 dark:bg-zinc-100 dark:text-zinc-950 dark:hover:bg-zinc-200"
+            className="mt-3.5 h-11 w-full btn-ink bg-zinc-950 text-xs font-semibold text-white hover:bg-zinc-800 dark:bg-zinc-100 dark:text-zinc-950 dark:hover:bg-zinc-200"
           >
             แก้ไขข้อความทวงหนี้และช่องทางโอนเงิน
           </button>
@@ -209,7 +209,7 @@ export function SettingsPage({
           แจ้งเตือนอัตโนมัติ (06:00 · 16:00 · 18:00)
         </h2>
 
-        <div className="space-y-3.5 rounded-2xl border border-hairline bg-surface p-4">
+        <div className="space-y-3.5 glass-card p-4">
           <div className="flex items-center justify-between gap-4">
             <div>
               <div className="text-sm font-semibold text-zinc-950 dark:text-zinc-100">
@@ -283,7 +283,7 @@ export function SettingsPage({
           การแสดงผลและข้อมูล
         </h2>
 
-        <div className="divide-y divide-hairline overflow-hidden rounded-2xl border border-hairline bg-surface">
+        <div className="divide-y divide-hairline overflow-hidden glass-card">
           <div className="flex min-h-[56px] items-center justify-between gap-3 px-4 py-3">
             <span className="text-sm font-semibold text-zinc-950 dark:text-zinc-100">
               ธีมสีหน้าจอ
@@ -328,7 +328,7 @@ export function SettingsPage({
               type="button"
               disabled={isSyncing}
               onClick={onRefresh}
-              className="flex h-10 shrink-0 items-center gap-1.5 rounded-xl border border-hairline bg-surface px-3.5 text-xs font-semibold text-zinc-800 hover:bg-subtle disabled:opacity-40 dark:text-zinc-200"
+              className="flex h-10 shrink-0 items-center gap-1.5 btn-glass px-3.5 text-xs font-semibold text-zinc-800 hover:bg-subtle disabled:opacity-40 dark:text-zinc-200"
             >
               <RefreshCw className={cn('h-3.5 w-3.5', isSyncing && 'animate-spin')} />
               <span>{isSyncing ? 'กำลังซิงค์…' : 'ซิงค์ตอนนี้'}</span>

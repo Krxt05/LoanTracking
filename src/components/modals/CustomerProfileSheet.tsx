@@ -41,7 +41,7 @@ export function CustomerProfileSheet({
               onClose();
               onQuickLend(viewCustomer);
             }}
-            className="h-12 w-full rounded-xl bg-zinc-950 text-sm font-bold text-white hover:bg-zinc-800 dark:bg-zinc-100 dark:text-zinc-950 dark:hover:bg-zinc-200"
+            className="h-12 w-full btn-ink bg-zinc-950 text-sm font-bold text-white hover:bg-zinc-800 dark:bg-zinc-100 dark:text-zinc-950 dark:hover:bg-zinc-200"
           >
             ปล่อยกู้ให้ {viewCustomer.name} ({formatBaht(viewCustomer.lastPrincipal)} ·{' '}
             {viewCustomer.lastDaysBorrowed} วัน)
@@ -78,7 +78,7 @@ export function CustomerProfileSheet({
             <div className="text-xs font-semibold text-zinc-500 dark:text-zinc-400">
               กำลังกู้อยู่ ({viewCustomer.activeLoans.length})
             </div>
-            <div className="divide-y divide-hairline overflow-hidden rounded-xl border border-hairline bg-surface">
+            <div className="divide-y divide-hairline overflow-hidden btn-glass">
               {viewCustomer.activeLoans.map((l) => (
                 <button
                   key={l.id}
@@ -118,7 +118,7 @@ export function CustomerProfileSheet({
             <div className="text-xs font-semibold text-zinc-500 dark:text-zinc-400">
               ประวัติที่ผ่านมา ({viewCustomer.historyLoans.length})
             </div>
-            <div className="divide-y divide-hairline overflow-hidden rounded-xl border border-hairline bg-surface">
+            <div className="divide-y divide-hairline overflow-hidden btn-glass">
               {viewCustomer.historyLoans.map((l) => (
                 <button
                   key={l.id}

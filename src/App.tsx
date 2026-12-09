@@ -65,8 +65,8 @@ function TabFallback() {
   return (
     <div className="space-y-4 py-2">
       <div className="h-10 w-48 animate-pulse rounded-xl bg-subtle" />
-      <div className="h-36 animate-pulse rounded-2xl border border-hairline bg-surface" />
-      <div className="h-36 animate-pulse rounded-2xl border border-hairline bg-surface" />
+      <div className="h-36 animate-pulse glass-card" />
+      <div className="h-36 animate-pulse glass-card" />
     </div>
   );
 }
@@ -358,8 +358,8 @@ export default function App() {
           </div>
         </div>
         <div className="mt-8 space-y-3">
-          <div className="h-28 animate-pulse rounded-xl border border-hairline bg-surface" />
-          <div className="h-28 animate-pulse rounded-xl border border-hairline bg-surface" />
+          <div className="h-28 animate-pulse btn-glass" />
+          <div className="h-28 animate-pulse btn-glass" />
         </div>
       </div>
     );
@@ -369,7 +369,7 @@ export default function App() {
   if (error || !data) {
     return (
       <div className="flex min-h-dvh items-center justify-center p-6">
-        <div className="w-full max-w-sm rounded-2xl border border-hairline bg-surface p-6">
+        <div className="w-full max-w-sm glass-card p-6">
           <h1 className="text-base font-semibold text-zinc-950 dark:text-zinc-50">
             เชื่อมต่อข้อมูลไม่สำเร็จ
           </h1>
@@ -380,7 +380,7 @@ export default function App() {
             type="button"
             disabled={isRefreshing}
             onClick={handleManualRefresh}
-            className="mt-5 flex h-11 w-full items-center justify-center gap-2 rounded-xl bg-zinc-950 text-sm font-semibold text-white hover:bg-zinc-800 disabled:opacity-45 dark:bg-zinc-100 dark:text-zinc-950 dark:hover:bg-zinc-200"
+            className="mt-5 flex h-11 w-full items-center justify-center gap-2 btn-ink bg-zinc-950 text-sm font-semibold text-white hover:bg-zinc-800 disabled:opacity-45 dark:bg-zinc-100 dark:text-zinc-950 dark:hover:bg-zinc-200"
           >
             <RefreshCw className={`h-4 w-4 ${isRefreshing ? 'animate-spin' : ''}`} />
             <span>{isRefreshing ? 'กำลังเชื่อมต่อ…' : 'ลองใหม่อีกครั้ง'}</span>
@@ -446,7 +446,7 @@ export default function App() {
                 <button
                   type="button"
                   onClick={retryWrites}
-                  className="h-8 rounded-lg bg-zinc-950 px-3 text-xs font-semibold text-white hover:bg-zinc-800 dark:bg-zinc-100 dark:text-zinc-950"
+                  className="h-8 btn-ink bg-zinc-950 px-3 text-xs font-semibold text-white hover:bg-zinc-800 dark:bg-zinc-100 dark:text-zinc-950"
                 >
                   ลองส่งใหม่
                 </button>
@@ -486,7 +486,7 @@ export default function App() {
                 <button
                   type="button"
                   onClick={applyServiceWorkerUpdate}
-                  className="h-7 shrink-0 rounded-lg bg-zinc-950 px-3 text-xs font-semibold text-white hover:bg-zinc-800 dark:bg-zinc-100 dark:text-zinc-950"
+                  className="h-7 shrink-0 btn-ink bg-zinc-950 px-3 text-xs font-semibold text-white hover:bg-zinc-800 dark:bg-zinc-100 dark:text-zinc-950"
                 >
                   อัปเดตตอนนี้
                 </button>
