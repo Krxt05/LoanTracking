@@ -1,20 +1,88 @@
-<div align="center">
-<img width="1200" height="475" alt="GHBanner" src="https://github.com/user-attachments/assets/0aa67016-6eaf-458a-adb2-6e31a0763ed6" />
-</div>
+# Pocket Bank — ระบบติดตามการปล่อยกู้ส่วนตัว (PWA)
 
-# Run and deploy your AI Studio app
+เว็บแอปพลิเคชันแบบ Mobile-First (รองรับการติดตั้งบนหน้าจอโฮม iPhone แบบ PWA) สำหรับเจ้าของพอร์ตปล่อยกู้รายย่อย ใช้ติดตามคิวทวงหนี้รายวัน คำนวณดอกเบี้ย/ค่าปรับอัตโนมัติ บันทึกปิดยอดหรือต่อดอกด้วยนิ้วเดียว และดูสรุปสถานะเงินสดและกำไรจริงแบบเรียลไทม์
 
-This contains everything you need to run your app locally.
+---
 
-View your app in AI Studio: https://ai.studio/apps/6985d058-2ae0-4071-9b73-2d7625bc4eb8
+## กฎการคำนวณของระบบ
 
-## Run Locally
+- **สูตรดอกเบี้ยมาตรฐาน**:
+  - `3 วัน` = ดอกเบี้ย **15%** ของเงินต้น
+  - `5 วัน` = ดอกเบี้ย **25%** ของเงินต้น
+  - `7 วัน` = ดอกเบี้ย **35%** ของเงินต้น
+  - (รองรับการกำหนดจำนวนวันและอัตราดอกเบี้ยเองเพิ่มเติม)
+- **กำหนดส่งยอดและค่าปรับ**:
+  - ส่งยอดก่อน **16:00 น.** ของวันครบกำหนด = ไม่มีค่าปรับ
+  - หลัง **16:00 น.** ในวันครบกำหนด = ปรับ **ชั่วโมงละ 20 บาท**
+  - เลยวันครบกำหนด (ข้ามวัน) = ปรับ **วันละ 200 บาท**
+- **การต่อดอก**:
+  - ลูกค้าชำระเฉพาะดอกเบี้ย (+ ค่าปรับถ้ามี)
+  - วันครบกำหนดใหม่ = `วันครบเดิม + จำนวนวันเดิม` (กรณีโดนปรับรายวัน จะนับรอบใหม่จาก `วันที่โดนปรับ + จำนวนวันเดิม`)
 
-**Prerequisites:**  Node.js
+---
 
+## โครงสร้างโปรเจกต์
 
-1. Install dependencies:
-   `npm install`
-2. Set the `GEMINI_API_KEY` in [.env.local](.env.local) to your Gemini API key
-3. Run the app:
-   `npm run dev`
+```text
+├── api/                              # Vercel Serverless Functions + KV + Web Push
+│   ├── capital.ts                    # GET/POST ทุนตั้งต้นและประวัติเทียบยอดธนาคาร
+│   ├── notify.ts                     # Cron ส่ง Push Notification (06:00, 16:00, 18:00 เวลาไทย)
+│   ├── reminder.ts                   # GET/POST ข้อความทวงหนี้ (เก็บใน KV ไม่ใส่เลขบัญชีในโค้ด)
+│   └── subscribe.ts                  # POST/DELETE จัดการ Push Subscription
+├── public/                           # ไฟล์สำหรับ PWA (Service Worker, Manifest, Icons)
+│   ├── sw.js
+│   └── manifest.webmanifest
+├── src/
+│   ├── types/
+│   │   └── loan.ts                   # TypeScript interfaces และ types ทั้งหมด
+│   ├── lib/                          # Pure Functions (แยกออกจาก UI 100%)
+│   │   ├── format.ts                 # แปลงเงินบาท ตัวเลข และวันที่ไทย/ค.ศ.
+│   │   ├── loanCalc.ts               # สูตรดอกเบี้ย ค่าปรับรายชั่วโมง/รายวัน ต่อดอก และสรุปพอร์ต
+│   │   ├── analytics.ts              # จัดคิวทวงวันนี้ สรุปรายลูกค้า และคำนวณดอกสำรอง
+│   │   ├── chartSeries.ts            # สร้างชุดข้อมูลกราฟพอร์ต กระแสเงินสด และสรุปรายสัปดาห์/เดือน
+│   │   ├── optimistic.ts             # จำลองการอัปเดตรายการบนจอทันที (Optimistic UI)
+│   │   └── reminder.ts               # แทนค่าตัวแปรข้อความทวงหนี้สำหรับส่งทาง Messenger
+│   ├── services/
+│   │   ├── dataService.ts            # อ่าน CSV จาก Google Sheets และเขียนผ่าน Google Apps Script
+│   │   ├── kvClient.ts               # เชื่อมต่อ /api/capital และ /api/reminder พร้อม localStorage cache
+│   │   └── pushService.ts            # ลงทะเบียน Service Worker และ Web Push
+│   ├── hooks/
+│   │   ├── useLoansApp.ts            # จัดการ State หลัก ซิงค์ข้อมูล และ Optimistic UI Updates
+│   │   ├── useTheme.ts               # โหมดสว่าง / มืด / อัตโนมัติตามระบบ
+│   │   └── useHashTab.ts             # ซิงค์แท็บกับ URL Hash รองรับปุ่มย้อนกลับ
+│   ├── components/
+│   │   ├── layout/AppNavigation.tsx  # แถบนำทางนิ้วเดียวด้านล่าง (มือถือ) และ Sidebar (จอใหญ่)
+│   │   ├── loans/                    # การ์ดงานทวงด่วน การ์ดสัญญา และการ์ดประวัติรายคน
+│   │   ├── charts/                   # กราฟ SVG พอร์ตและกระแสเงินสดรายวัน (ไม่พึ่งไลบรารีหนัก)
+│   │   ├── modals/                   # Bottom Sheets สำหรับปล่อยกู้ ปิดยอด/ต่อดอก ทวงหนี้ เทียบยอด ฯลฯ
+│   │   └── ui/                       # BottomSheet, StatusBadge, Toast
+│   ├── pages/
+│   │   ├── TodayPage.tsx             # หน้า "วันนี้": เงิน 4 ตัวหลัก + คิวเลยกำหนด & ครบวันนี้
+│   │   ├── LoansPage.tsx             # หน้า "ลูกหนี้": ทะเบียนสัญญาทั้งหมด & ประวัติรายคน
+│   │   ├── StatsPage.tsx             # หน้า "สถิติ": กำไรจริง ดอกสำรอง กราฟพอร์ต & สรุปรายสัปดาห์/เดือน
+│   │   └── SettingsPage.tsx          # หน้า "ตั้งค่า": เทียบยอดธนาคาร ข้อความทวง Push & ธีม
+│   ├── App.tsx                       # โครงหลักเชื่อมหน้าและ Bottom Sheets
+│   ├── main.tsx                      # React Entry Point
+│   └── index.css                     # Tailwind CSS v4 + ตัวแปรธีม Light/Dark
+└── vercel.json                       # ตั้งค่า Cron Jobs แจ้งเตือนรายวัน
+```
+
+---
+
+## การรันในเครื่อง (Local Development)
+
+1. ติดตั้ง Dependencies:
+   ```bash
+   npm install
+   ```
+2. รันโหมดพัฒนาด้วย Vite:
+   ```bash
+   npm run dev
+   ```
+3. ตรวจสอบ TypeScript และ Build สำหรับ Production:
+   ```bash
+   npm run typecheck
+   npm run build
+   ```
+
+> **หมายเหตุความปลอดภัย**: Repository นี้เป็นแบบสาธารณะ (Public) ห้ามใส่เลขบัญชีธนาคาร ข้อมูลส่วนบุคคล หรือ API Secret ลงในซอร์สโค้ดโดยเด็ดขาด ให้ตั้งค่าข้อความทวงหนี้และเลขบัญชีผ่านหน้า **"ตั้งค่า → ข้อความทวงหนี้ Messenger"** ซึ่งจะเก็บข้อมูลไว้บน Vercel KV แทน

@@ -1,178 +1,164 @@
-@import url('https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&family=IBM+Plex+Sans+Thai:wght@400;500;600;700&family=Geist+Mono:wght@400;500;600;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Geist+Mono:wght@500;600;700&display=swap');
 @import "tailwindcss";
 
+@custom-variant dark (&:where(.dark, .dark *));
+
 @theme {
-  --font-sans: "Manrope", "IBM Plex Sans Thai", system-ui, sans-serif;
-  --font-mono: "Geist Mono", ui-monospace, monospace;
+  --font-sans: "Plus Jakarta Sans", "IBM Plex Sans Thai", -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+  --font-mono: "Geist Mono", "IBM Plex Sans Thai", ui-monospace, SFMono-Regular, monospace;
 }
 
-/* ── Custom keyframes ── */
-@keyframes slideUp {
-  from { opacity: 0; transform: translateY(24px); }
-  to   { opacity: 1; transform: translateY(0); }
-}
-@keyframes slideDown {
-  from { opacity: 0; transform: translateY(-16px); }
-  to   { opacity: 1; transform: translateY(0); }
-}
-@keyframes fadeIn {
-  from { opacity: 0; }
-  to   { opacity: 1; }
-}
-@keyframes sheetUp {
-  from { transform: translateY(100%); }
-  to   { transform: translateY(0); }
-}
-@keyframes shimmer {
-  0%   { background-position: -200% 0; }
-  100% { background-position: 200% 0; }
-}
-@keyframes pulseRing {
-  0%   { transform: scale(1);   opacity: 0.6; }
-  100% { transform: scale(1.6); opacity: 0; }
-}
-@keyframes spin {
-  to { transform: rotate(360deg); }
-}
-@keyframes bounce-dot {
-  0%, 80%, 100% { transform: translateY(0);    opacity: 1; }
-  40%            { transform: translateY(-8px); opacity: 0.6; }
+:root {
+  --bg-canvas: #f4f6fa;
+  --bg-surface: #ffffff;
+  --bg-subtle: #eef2f7;
+  --ink-primary: #0f172a;
+  --ink-secondary: #475569;
+  --ink-muted: #64748b;
+  --line-border: #e2e8f0;
+  --ease-out-expo: cubic-bezier(0.22, 1, 0.36, 1);
+  color-scheme: light;
 }
 
-/* ── Utility classes ── */
-@layer utilities {
-  /* Scrollbar hide */
-  .hide-scrollbar, .no-scrollbar {
-    -ms-overflow-style: none;
-    scrollbar-width: none;
-  }
-  .hide-scrollbar::-webkit-scrollbar,
-  .no-scrollbar::-webkit-scrollbar {
-    display: none;
-  }
-
-  /* Thin custom scrollbar */
-  .custom-scrollbar::-webkit-scrollbar { width: 4px; }
-  .custom-scrollbar::-webkit-scrollbar-track { background: transparent; }
-  .custom-scrollbar::-webkit-scrollbar-thumb { background: #CBD5E1; border-radius: 99px; }
-
-  /* Animation helpers */
-  .animate-slide-up   { animation: slideUp  0.22s cubic-bezier(.32,.72,0,1) both; }
-  .animate-slide-down { animation: slideDown 0.22s cubic-bezier(.32,.72,0,1) both; }
-  .animate-fade-in    { animation: fadeIn   0.2s ease both; }
-  .animate-sheet-up   { animation: sheetUp  0.3s cubic-bezier(.32,.72,0,1) both; }
-
-  /* Card hover lift */
-  .card-lift {
-    transition: transform 0.18s ease, box-shadow 0.18s ease;
-  }
-  .card-lift:hover {
-    transform: translateY(-2px);
-    box-shadow: 0 8px 24px -4px rgba(0,0,0,0.10);
-  }
-
-  /* Glass card */
-  .glass {
-    background: rgba(255,255,255,0.7);
-    backdrop-filter: blur(12px);
-    -webkit-backdrop-filter: blur(12px);
-  }
-
-  /* Status stripe */
-  .status-active   { border-left: 3px solid #10B981; }
-  .status-overdue  { border-left: 3px solid #F43F5E; }
-  .status-paid     { border-left: 3px solid #06B6D4; }
-  .status-renewed  { border-left: 3px solid #6366F1; }
-  .status-default  { border-left: 3px solid #EF4444; }
-  .status-withdraw { border-left: 3px solid #F59E0B; }
-
-  /* Safe area for iPhone bottom */
-  .pb-safe { padding-bottom: env(safe-area-inset-bottom, 0px); }
+html.dark {
+  --bg-canvas: #0b0f17;
+  --bg-surface: #131a26;
+  --bg-subtle: #1b2434;
+  --ink-primary: #f8fafc;
+  --ink-secondary: #cbd5e1;
+  --ink-muted: #94a3b8;
+  --line-border: #233044;
+  color-scheme: dark;
 }
 
-/* ── react-datepicker overrides ── */
-.react-datepicker {
-  font-family: inherit !important;
-  border: 1px solid #E2E8F0 !important;
-  border-radius: 16px !important;
-  box-shadow: 0 16px 40px -8px rgba(0,0,0,0.14), 0 4px 12px -4px rgba(0,0,0,0.08) !important;
-  overflow: hidden;
-}
-.react-datepicker__header {
-  background: linear-gradient(135deg, #F8FAFC 0%, #F1F5F9 100%) !important;
-  border-bottom: 1px solid #E2E8F0 !important;
-  padding-top: 14px !important;
-}
-.react-datepicker__current-month {
-  font-weight: 800 !important;
-  color: #0F172A !important;
-  font-size: 0.9rem !important;
-}
-.react-datepicker__day-name {
-  color: #64748B !important;
-  font-weight: 700 !important;
-  font-size: 0.7rem !important;
-}
-.react-datepicker__day {
-  color: #334155 !important;
-  font-weight: 500 !important;
-  border-radius: 8px !important;
-  transition: background 0.12s ease !important;
-}
-.react-datepicker__day:hover {
-  background-color: #EEF2FF !important;
-  color: #4F46E5 !important;
-}
-.react-datepicker__day--selected,
-.react-datepicker__day--keyboard-selected {
-  background: #1b1f2a !important;
-  color: #f7f1e3 !important;
-  font-weight: 700 !important;
-  box-shadow: 0 2px 8px rgba(27,31,42,0.25) !important;
-}
-.react-datepicker__day--today:not(.react-datepicker__day--selected) {
-  background-color: #a8d8b9 !important;
-  color: #2f7a5a !important;
-  font-weight: 700 !important;
-}
-.react-datepicker__navigation-icon::before {
-  border-color: #94A3B8 !important;
-}
-.react-datepicker-wrapper {
-  width: 100%;
-}
-
-/* ── Global body ── */
+html,
 body {
+  background-color: var(--bg-canvas);
+  color: var(--ink-primary);
+  font-family: var(--font-sans);
   -webkit-tap-highlight-color: transparent;
-  overscroll-behavior: none;
+  overscroll-behavior-y: none;
+  -webkit-font-smoothing: antialiased;
 }
 
+/* ตัวเลขการเงินอ่านง่าย เรียงหลักตรงกัน */
+.num {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.02em;
+}
 
-/* ── Interaction states (design skill B7/B9) ── */
-:root { --ease-base: cubic-bezier(0.22, 1, 0.36, 1); }
-button { transition: transform 300ms var(--ease-base), opacity 300ms var(--ease-base); }
-button:not(:disabled):active { transform: scale(0.98); }
-button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible, [role="button"]:focus-visible {
-  outline: 2px solid #2f7a5a !important;   /* ชนะ inline outline: none */
+/* ป้องกัน iPhone ซูมหน้าจอเวลาแตะช่องกรอก */
+input,
+select,
+textarea {
+  font-size: 16px;
+}
+
+button,
+[role="button"],
+a,
+input,
+select,
+textarea,
+label {
+  touch-action: manipulation;
+}
+
+button:not(:disabled) {
+  cursor: pointer;
+  transition: transform 160ms var(--ease-out-expo), opacity 160ms var(--ease-out-expo), background-color 160ms ease;
+}
+
+button:not(:disabled):active {
+  transform: scale(0.97);
+}
+
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible,
+[role="button"]:focus-visible {
+  outline: 2px solid #10b981;
   outline-offset: 2px;
 }
-button, [role="button"], a, input, select, textarea, label { touch-action: manipulation; }
-[role="button"] { cursor: pointer; }
-td, .lt-num { font-variant-numeric: tabular-nums; }
-.lt-btn:not(:disabled):hover { opacity: 0.85; }
-h1, h2, h3 { text-wrap: balance; }
-p { text-wrap: pretty; }
 
-@media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after {
-    animation-duration: 1ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 1ms !important;
-  }
-  button:not(:disabled):active { transform: none; }
+/* Safe area สำหรับ iPhone PWA (Dynamic Island & Home Indicator) */
+.pt-safe {
+  padding-top: max(0.75rem, env(safe-area-inset-top, 0px));
 }
 
-/* Skeleton loading: opacity pulse only */
-@keyframes lt-pulse { 0%, 100% { opacity: 1; } 50% { opacity: .45; } }
-.lt-sk { animation: lt-pulse 1.4s cubic-bezier(0.22, 1, 0.36, 1) infinite; }
+.pb-safe {
+  padding-bottom: max(0.75rem, env(safe-area-inset-bottom, 0px));
+}
+
+.pb-nav-safe {
+  padding-bottom: calc(5.5rem + env(safe-area-inset-bottom, 0px));
+}
+
+/* ซ่อน Scrollbar แนวนอนของแถบตัวกรอง */
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+/* Animations */
+@keyframes sheetSlideUp {
+  from {
+    opacity: 0.6;
+    transform: translateY(100%);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes modalPop {
+  from {
+    opacity: 0;
+    transform: scale(0.96) translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+@keyframes fadeInBackdrop {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.animate-sheet {
+  animation: sheetSlideUp 260ms var(--ease-out-expo) both;
+}
+
+@media (min-width: 768px) {
+  .animate-sheet {
+    animation: modalPop 200ms var(--ease-out-expo) both;
+  }
+}
+
+.animate-backdrop {
+  animation: fadeInBackdrop 180ms ease both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 1ms !important;
+    transition-duration: 1ms !important;
+  }
+  button:not(:disabled):active {
+    transform: none;
+  }
+}
