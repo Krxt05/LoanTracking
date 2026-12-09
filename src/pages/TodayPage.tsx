@@ -89,7 +89,7 @@ export function TodayPage({
                 <ArrowUpRight className="h-3.5 w-3.5" />
               </button>
               <span className="text-zinc-300 dark:text-zinc-700">·</span>
-              <span className="num text-zinc-500 dark:text-zinc-400">
+              <span className="num whitespace-normal text-zinc-500 dark:text-zinc-400">
                 พอร์ตปัจจุบัน {formatBaht(summary.totalLimit)}
               </span>
             </div>
@@ -200,7 +200,7 @@ export function TodayPage({
       </section>
 
       {/* ── 2. พื้นที่ปฏิบัติการ: มือถือเรียงเดี่ยว / Desktop แบ่ง 2 คอลัมน์ (8 : 4) ── */}
-      <div className="grid gap-8 lg:grid-cols-12">
+      <div className="grid grid-cols-1 gap-8 lg:grid-cols-12">
         {/* คอลัมน์ซ้าย (งานทวงด่วนวันนี้ & ค้างชำระ) */}
         <div className="space-y-6 lg:col-span-8">
           {/* แถบสถานะเส้นตาย 16:00 น. */}
@@ -219,7 +219,7 @@ export function TodayPage({
               <span>{deadline.text}</span>
             </div>
             {urgentLoans.length > 0 && (
-              <div className="num text-zinc-500 dark:text-zinc-400">
+              <div className="num whitespace-normal text-zinc-500 dark:text-zinc-400">
                 ต้องตาม {urgentLoans.length} ราย · ปิดรวม{' '}
                 <span className="font-bold text-zinc-950 dark:text-zinc-50">
                   {formatBaht(urgentCloseTotal)}

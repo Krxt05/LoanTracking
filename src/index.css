@@ -68,11 +68,14 @@ p {
 }
 
 /* ตัวเลขการเงิน Tabular เรียงหลักตรงกันทุกหน้า */
-.num {
-  font-family: var(--font-mono);
-  font-variant-numeric: tabular-nums;
-  font-feature-settings: "tnum" 1;
-  letter-spacing: -0.02em;
+@layer components {
+  .num {
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+    font-feature-settings: "tnum" 1;
+    letter-spacing: -0.02em;
+    white-space: nowrap;
+  }
 }
 
 /* ป้องกัน iOS Safari / PWA ซูมหน้าจออัตโนมัติเมื่อแตะช่องกรอก */

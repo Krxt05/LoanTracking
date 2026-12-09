@@ -129,12 +129,12 @@ export function StatsPage({ loans, summary, capital, onSelectLoan }: StatsPagePr
       </section>
 
       {/* ── 2. กราฟคู่ขนานบน Desktop (พอร์ตสุทธิ & กระแสเงินสดรายวัน) ── */}
-      <div className="grid gap-6 lg:grid-cols-2">
-        <section className="rounded-2xl border border-hairline bg-surface p-5">
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
+        <section className="min-w-0 rounded-2xl border border-hairline bg-surface p-5">
           <PortfolioChart series={portfolioSeries} initialCapital={capital} />
         </section>
 
-        <section className="rounded-2xl border border-hairline bg-surface p-5">
+        <section className="min-w-0 rounded-2xl border border-hairline bg-surface p-5">
           <CashflowChart
             points={cashflowSeries}
             loans={loans}
@@ -144,7 +144,7 @@ export function StatsPage({ loans, summary, capital, onSelectLoan }: StatsPagePr
       </div>
 
       {/* ── 3. สัดส่วนเงิน & ดอกสำรองความเสี่ยง + ตารางสรุปรายรอบ ── */}
-      <div className="grid gap-6 lg:grid-cols-12">
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
         {/* ซ้าย: สัดส่วนเงิน & ความเสี่ยงลูกหนี้ต่อดอก */}
         <section className="space-y-4 rounded-2xl border border-hairline bg-surface p-5 lg:col-span-5">
           <div className="flex items-baseline justify-between gap-2">
@@ -186,7 +186,7 @@ export function StatsPage({ loans, summary, capital, onSelectLoan }: StatsPagePr
                 <span className="font-bold text-zinc-950 dark:text-zinc-100">
                   ความคุ้มทุนสัญญาต่อดอก ({reserve.items.length})
                 </span>
-                <span className="num text-zinc-500 dark:text-zinc-400">
+                <span className="num whitespace-normal text-zinc-500 dark:text-zinc-400">
                   สำรอง {formatBaht(reserve.totalLocked)}
                 </span>
               </div>
