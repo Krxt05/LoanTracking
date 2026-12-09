@@ -738,3 +738,169 @@ textarea:focus-visible,
     opacity: 1;
   }
 }
+
+/* ═════════════════════════════════════════════════════════════
+   Apple Liquid Glass (iOS 26) — ชั้นวัสดุ "ใส" + ขอบหักเหแสง + เลนส์ไหล
+   - ใสกว่ากระจกทั่วไป (เบลอน้อย อิ่มสีสูง สว่างขึ้นเล็กน้อย) ให้เห็นเนื้อหาใต้ชั้น
+   - ขอบหนาสว่างแบบเลนส์ + เงาในด้านล่าง = ความรู้สึกหักเหแสง (Safari ยังไม่รองรับ refraction จริง)
+   ═════════════════════════════════════════════════════════════ */
+:root {
+  --lq-fill: rgba(255, 255, 255, 0.26);
+  --lq-fill-fallback: rgba(250, 251, 253, 0.92);
+  --lq-rim:
+    inset 0 0 0 0.75px rgba(255, 255, 255, 0.75),
+    inset 0 1.5px 1px -0.5px rgba(255, 255, 255, 0.95),
+    inset 0 -1.5px 1px -0.5px rgba(255, 255, 255, 0.45),
+    inset 1.5px 0 1px -1px rgba(255, 255, 255, 0.5),
+    inset -1.5px 0 1px -1px rgba(255, 255, 255, 0.5),
+    inset 0 0 18px 0 rgba(255, 255, 255, 0.28),
+    inset 0 -10px 16px -12px rgba(30, 41, 59, 0.12);
+  --lq-drop:
+    0 0 0 0.5px rgba(15, 23, 42, 0.08),
+    0 10px 30px -8px rgba(30, 41, 59, 0.22),
+    0 2px 6px -2px rgba(30, 41, 59, 0.1);
+  --lq-lens: rgba(255, 255, 255, 0.55);
+  --lq-edge-fade: rgba(242, 243, 248, 0.86);
+}
+html.dark {
+  --lq-fill: rgba(40, 42, 54, 0.32);
+  --lq-fill-fallback: rgba(28, 29, 36, 0.94);
+  --lq-rim:
+    inset 0 0 0 0.75px rgba(255, 255, 255, 0.16),
+    inset 0 1.5px 1px -0.5px rgba(255, 255, 255, 0.34),
+    inset 0 -1.5px 1px -0.5px rgba(255, 255, 255, 0.1),
+    inset 1.5px 0 1px -1px rgba(255, 255, 255, 0.12),
+    inset -1.5px 0 1px -1px rgba(255, 255, 255, 0.12),
+    inset 0 0 18px 0 rgba(255, 255, 255, 0.05),
+    inset 0 -10px 16px -12px rgba(0, 0, 0, 0.5);
+  --lq-drop:
+    0 0 0 0.5px rgba(0, 0, 0, 0.5),
+    0 14px 34px -10px rgba(0, 0, 0, 0.7),
+    0 2px 6px -2px rgba(0, 0, 0, 0.4);
+  --lq-lens: rgba(255, 255, 255, 0.14);
+  --lq-edge-fade: rgba(11, 12, 18, 0.86);
+}
+
+@layer components {
+  .liquid-glass {
+    background-color: var(--lq-fill-fallback);
+    border: 0;
+    box-shadow: var(--lq-rim), var(--lq-drop);
+  }
+  .liquid-glass::before {
+    opacity: 0.9;
+  }
+
+  /* เลนส์ที่ไหลระหว่างแท็บด้วยสปริง (transform อย่างเดียว) */
+  .liquid-lens {
+    background-color: var(--lq-lens);
+    box-shadow:
+      inset 0 1px 0.5px rgba(255, 255, 255, 0.9),
+      inset 0 -1px 0.5px rgba(255, 255, 255, 0.3),
+      inset 0 0 10px rgba(255, 255, 255, 0.25),
+      0 2px 10px -3px rgba(15, 23, 42, 0.18);
+    transition: transform 520ms var(--ease-spring);
+    will-change: transform;
+  }
+  .dark .liquid-lens {
+    box-shadow:
+      inset 0 1px 0.5px rgba(255, 255, 255, 0.28),
+      inset 0 0 10px rgba(255, 255, 255, 0.06),
+      0 2px 10px -3px rgba(0, 0, 0, 0.5);
+  }
+
+  /* แผ่น sheet ลอยห่างขอบจอ มุมโค้งร่วมศูนย์กับขอบเครื่อง */
+  .liquid-sheet {
+    box-shadow: var(--lq-rim), 0 24px 60px -18px rgba(15, 23, 42, 0.45), 0 0 0 0.5px var(--line-border);
+  }
+}
+
+@supports ((-webkit-backdrop-filter: blur(1px)) or (backdrop-filter: blur(1px))) {
+  .liquid-glass {
+    background-color: var(--lq-fill);
+    -webkit-backdrop-filter: blur(9px) saturate(210%) brightness(1.07);
+    backdrop-filter: blur(9px) saturate(210%) brightness(1.07);
+  }
+  .dark .liquid-glass {
+    -webkit-backdrop-filter: blur(10px) saturate(190%) brightness(0.92);
+    backdrop-filter: blur(10px) saturate(190%) brightness(0.92);
+  }
+}
+
+/* แตะแล้วกระจก "พองตัว" แบบของเหลว (iOS 26 ขยาย ไม่ใช่ยุบ) */
+.liquid-press:not(:disabled):active {
+  transform: scale3d(1.08, 1.08, 1);
+  transition: transform 260ms var(--ease-spring);
+}
+.liquid-tab:not(:disabled):active {
+  transform: scale3d(1.06, 1.06, 1);
+  transition: transform 260ms var(--ease-spring);
+}
+
+/* แถบแท็บย่อตัวตอนเลื่อนลง (transform/opacity เท่านั้น) */
+.liquid-tabbar,
+.liquid-fab {
+  transform-origin: 50% 100%;
+  transition: transform 420ms var(--ease-spring);
+}
+.liquid-tab-label {
+  transition: opacity 180ms var(--ease-out-expo);
+}
+nav[data-min] .liquid-tabbar {
+  transform: scale3d(0.86, 0.86, 1) translate3d(0, 6px, 0);
+}
+nav[data-min] .liquid-fab {
+  transform: scale3d(0.84, 0.84, 1) translate3d(0, 6px, 0);
+}
+nav[data-min] .liquid-tab-label {
+  opacity: 0;
+}
+
+/* Scroll edge effect: หัวจอไม่มีแถบทึบ — เบลอจางลงเรื่อยๆ ใต้หัวจอแทน */
+.scroll-edge {
+  position: sticky;
+  isolation: isolate;
+}
+.scroll-edge::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 -22px 0;
+  z-index: -1;
+  pointer-events: none;
+  background: linear-gradient(to bottom, var(--lq-edge-fade) 0%, var(--lq-edge-fade) 45%, transparent 100%);
+  -webkit-mask-image: linear-gradient(to bottom, #000 70%, transparent 100%);
+  mask-image: linear-gradient(to bottom, #000 70%, transparent 100%);
+}
+@supports ((-webkit-backdrop-filter: blur(1px)) or (backdrop-filter: blur(1px))) {
+  .scroll-edge::before {
+    background: linear-gradient(to bottom, var(--lq-edge-fade) 0%, var(--lq-edge-fade) 50%, transparent 100%);
+    -webkit-backdrop-filter: blur(18px) saturate(170%);
+    backdrop-filter: blur(18px) saturate(170%);
+  }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .liquid-glass {
+    background-color: var(--lq-fill-fallback) !important;
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+  }
+  .scroll-edge::before {
+    background: var(--bg-base);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    -webkit-mask-image: none;
+    mask-image: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .liquid-lens,
+  .liquid-tabbar,
+  .liquid-fab {
+    transition: none;
+  }
+  .liquid-press:not(:disabled):active,
+  .liquid-tab:not(:disabled):active {
+    transform: none;
+  }
+}

@@ -78,7 +78,7 @@ export function BottomSheet({
   return (
     <div
       className={cn(
-        'fixed inset-0 z-50 flex items-end justify-center md:items-center md:p-4',
+        'fixed inset-0 z-50 flex items-end justify-center pb-[max(0.5rem,env(safe-area-inset-bottom))] md:items-center md:p-4',
         closing && 'pointer-events-none'
       )}
       role="dialog"
@@ -96,7 +96,7 @@ export function BottomSheet({
       {/* แผ่นกระจก: บนมือถือยื่นเลยขอบล่างจอ 24px (-mb-6 pb-6) เพื่อให้เด้งสปริงได้โดยไม่เห็นช่องว่าง */}
       <div
         className={cn(
-          'glass-sheet relative z-10 -mb-6 flex max-h-[calc(92dvh_+_1.5rem)] w-full flex-col overflow-hidden rounded-t-[30px] pb-6 md:mb-0 md:max-h-[88dvh] md:rounded-[28px] md:pb-0',
+          'glass-sheet liquid-sheet relative z-10 mx-2 flex max-h-[calc(92dvh_-_1rem)] w-[calc(100%_-_1rem)] flex-col overflow-hidden rounded-[34px] md:mx-0 md:mb-0 md:max-h-[88dvh] md:w-full md:rounded-[28px]',
           closing ? 'animate-sheet-exit' : 'animate-sheet',
           maxWidthClass
         )}
@@ -145,7 +145,7 @@ export function BottomSheet({
 
         {/* Footer */}
         {footer && (
-          <div className="glass-sheet-footer pb-safe px-5 pt-3.5">
+          <div className="glass-sheet-footer px-5 pt-3.5 pb-4">
             {footer}
           </div>
         )}
