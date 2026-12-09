@@ -1,5 +1,5 @@
 // ─────────────────────────────────────────────────────────────
-// components/modals/SettleLoanSheet.tsx — บันทึกรับยอด / ต่อดอก / โดนบิด (โทน Monochrome คมชัด)
+// components/modals/SettleLoanSheet.tsx — บันทึกรับยอด / ต่อดอก / โดนบิด (ปุ่มใหญ่ ตัวเลขชัด)
 // ─────────────────────────────────────────────────────────────
 import { useEffect, useMemo, useState } from 'react';
 import type { LoanRecord, LoanStatusAction } from '../../types/loan';
@@ -105,7 +105,7 @@ export function SettleLoanSheet({
           disabled={isSubmitting}
           onClick={handleSubmit}
           className={cn(
-            'flex h-11 w-full items-center justify-center rounded-lg text-sm font-semibold transition-colors disabled:opacity-45',
+            'flex h-12 w-full items-center justify-center rounded-xl text-sm font-bold transition-colors disabled:opacity-45',
             action === 'โดนบิด'
               ? 'bg-red-600 text-white hover:bg-red-500'
               : 'bg-zinc-950 text-white hover:bg-zinc-800 dark:bg-zinc-100 dark:text-zinc-950 dark:hover:bg-zinc-200'
@@ -124,8 +124,8 @@ export function SettleLoanSheet({
       }
     >
       <div className="space-y-4">
-        {/* Segmented Control */}
-        <div className="grid grid-cols-3 gap-1 rounded-lg bg-zinc-100 p-1 dark:bg-zinc-800">
+        {/* Segmented Control (40px touch height) */}
+        <div className="grid grid-cols-3 gap-1 rounded-xl bg-subtle p-1">
           {(
             [
               { id: 'ชำระแล้ว', label: 'ปิดยอด' },
@@ -141,9 +141,9 @@ export function SettleLoanSheet({
                 setConfirmScam(false);
               }}
               className={cn(
-                'h-8 rounded-md text-xs font-medium transition-colors',
+                'h-10 rounded-lg text-xs font-semibold transition-colors',
                 action === tab.id
-                  ? 'bg-white font-semibold text-zinc-950 shadow-2xs dark:bg-zinc-950 dark:text-zinc-50'
+                  ? 'bg-surface font-bold text-zinc-950 shadow-2xs dark:text-zinc-50'
                   : 'text-zinc-500 hover:text-zinc-900 dark:text-zinc-400'
               )}
             >
@@ -155,18 +155,18 @@ export function SettleLoanSheet({
         {action !== 'โดนบิด' ? (
           <>
             {/* ยอดเงินที่รับ */}
-            <div className="border-b border-zinc-200/80 pb-4 dark:border-zinc-800">
-              <div className="text-xs text-zinc-500 dark:text-zinc-400">
+            <div className="border-b border-hairline pb-4">
+              <div className="text-xs font-medium text-zinc-500 dark:text-zinc-400">
                 {action === 'ชำระแล้ว' ? 'ยอดโอนปิดบัญชีรวม' : 'ยอดโอนเพื่อต่อดอกรอบนี้'}
               </div>
-              <div className="num mt-1 text-3xl font-semibold tracking-tight text-zinc-950 dark:text-zinc-50">
+              <div className="num mt-1 text-3xl font-bold tracking-tight text-zinc-950 sm:text-4xl dark:text-zinc-50">
                 {formatBaht(action === 'ชำระแล้ว' ? closeTotal : rollover.payAmount)}
               </div>
-              <div className="num mt-1 flex flex-wrap gap-3 text-xs text-zinc-500 dark:text-zinc-400">
+              <div className="num mt-1.5 flex flex-wrap gap-3 text-xs text-zinc-500 dark:text-zinc-400">
                 {action === 'ชำระแล้ว' && <span>ต้น {formatBaht(loan.principal)}</span>}
                 <span>ดอก {formatBaht(loan.expectedInterest)}</span>
                 {penalty > 0 && (
-                  <span className="text-amber-700 dark:text-amber-400">
+                  <span className="font-semibold text-amber-700 dark:text-amber-400">
                     + ค่าปรับ {formatBaht(penalty)}
                   </span>
                 )}
@@ -177,15 +177,17 @@ export function SettleLoanSheet({
             <div className="space-y-2.5">
               <div className="flex items-center justify-between gap-3">
                 <div>
-                  <div className="text-xs font-medium text-zinc-900 dark:text-zinc-100">
+                  <div className="text-xs font-bold text-zinc-900 dark:text-zinc-100">
                     ค่าปรับล่าช้า
                   </div>
                   {penEst && (
-                    <div className="text-xs text-zinc-500 dark:text-zinc-400">{penEst.label}</div>
+                    <div className="mt-0.5 text-xs text-zinc-500 dark:text-zinc-400">
+                      {penEst.label}
+                    </div>
                   )}
                 </div>
-                <div className="flex h-9 w-28 items-center rounded-lg border border-zinc-200 bg-white px-2.5 dark:border-zinc-700 dark:bg-[#1f1f1f]">
-                  <span className="text-xs text-zinc-400">฿</span>
+                <div className="flex h-11 w-32 items-center rounded-xl border border-hairline bg-elevated px-3 focus-within:border-zinc-900 dark:focus-within:border-zinc-300">
+                  <span className="text-sm text-zinc-400">฿</span>
                   <input
                     type="number"
                     inputMode="numeric"
@@ -193,7 +195,7 @@ export function SettleLoanSheet({
                     value={penaltyStr}
                     onChange={(e) => setPenaltyStr(e.target.value)}
                     aria-label="จำนวนค่าปรับ"
-                    className="num ml-1 w-full bg-transparent text-right text-sm font-semibold text-zinc-950 outline-none dark:text-zinc-50"
+                    className="num ml-1 w-full bg-transparent text-right text-base font-bold text-zinc-950 outline-none dark:text-zinc-50"
                   />
                 </div>
               </div>
@@ -205,10 +207,10 @@ export function SettleLoanSheet({
                     type="button"
                     onClick={() => setPenaltyStr(String(qp.value))}
                     className={cn(
-                      'h-7 rounded-md px-2.5 text-xs font-medium transition-colors',
+                      'h-9 rounded-lg px-3 text-xs font-semibold transition-colors',
                       penalty === qp.value
                         ? 'bg-zinc-950 text-white dark:bg-zinc-100 dark:text-zinc-950'
-                        : 'border border-zinc-200 bg-white text-zinc-600 hover:bg-zinc-50 dark:border-zinc-800 dark:bg-[#1a1a1a] dark:text-zinc-300'
+                        : 'border border-hairline bg-surface text-zinc-700 hover:bg-subtle dark:text-zinc-200'
                     )}
                   >
                     {qp.label}
@@ -219,12 +221,12 @@ export function SettleLoanSheet({
 
             {/* กฎนับวันครบใหม่เมื่อต่อดอก */}
             {action === 'ต่อดอก' && (
-              <div className="space-y-2 border-t border-zinc-200/80 pt-3.5 dark:border-zinc-800">
+              <div className="space-y-2.5 border-t border-hairline pt-3.5">
                 <div className="flex items-center justify-between text-xs">
-                  <span className="font-medium text-zinc-900 dark:text-zinc-100">
+                  <span className="font-bold text-zinc-900 dark:text-zinc-100">
                     วันครบกำหนดใหม่ (+{loan.daysBorrowed || 7} วัน)
                   </span>
-                  <span className="num font-semibold text-zinc-950 dark:text-zinc-50">
+                  <span className="num text-sm font-bold text-zinc-950 dark:text-zinc-50">
                     {formatThaiShortDate(rollover.newDueDate, true)}
                   </span>
                 </div>
@@ -234,14 +236,14 @@ export function SettleLoanSheet({
                     type="button"
                     onClick={() => setBasisOverride('due-date')}
                     className={cn(
-                      'rounded-lg border px-3 py-2 text-left text-xs transition-colors',
+                      'rounded-xl border p-3 text-left text-xs transition-colors',
                       rollover.basis === 'due-date'
-                        ? 'border-zinc-950 bg-zinc-50 font-semibold text-zinc-950 dark:border-zinc-200 dark:bg-zinc-800 dark:text-zinc-50'
-                        : 'border-zinc-200 text-zinc-500 dark:border-zinc-800 dark:text-zinc-400'
+                        ? 'border-zinc-950 bg-subtle font-bold text-zinc-950 dark:border-zinc-200 dark:text-zinc-50'
+                        : 'border-hairline text-zinc-500 hover:bg-subtle/50 dark:text-zinc-400'
                     )}
                   >
                     <div>ต่อจากวันครบเดิม</div>
-                    <div className="num mt-0.5 text-zinc-400">
+                    <div className="num mt-0.5 font-normal text-zinc-400">
                       เริ่ม {formatThaiShortDate(loan.dueDate)}
                     </div>
                   </button>
@@ -250,14 +252,14 @@ export function SettleLoanSheet({
                     type="button"
                     onClick={() => setBasisOverride('penalty-date')}
                     className={cn(
-                      'rounded-lg border px-3 py-2 text-left text-xs transition-colors',
+                      'rounded-xl border p-3 text-left text-xs transition-colors',
                       rollover.basis === 'penalty-date'
-                        ? 'border-zinc-950 bg-zinc-50 font-semibold text-zinc-950 dark:border-zinc-200 dark:bg-zinc-800 dark:text-zinc-50'
-                        : 'border-zinc-200 text-zinc-500 dark:border-zinc-800 dark:text-zinc-400'
+                        ? 'border-zinc-950 bg-subtle font-bold text-zinc-950 dark:border-zinc-200 dark:text-zinc-50'
+                        : 'border-hairline text-zinc-500 hover:bg-subtle/50 dark:text-zinc-400'
                     )}
                   >
                     <div>นับจากวันที่โดนปรับ</div>
-                    <div className="num mt-0.5 text-zinc-400">
+                    <div className="num mt-0.5 font-normal text-zinc-400">
                       เริ่ม {formatThaiShortDate(actionDate)}
                     </div>
                   </button>
@@ -266,10 +268,10 @@ export function SettleLoanSheet({
             )}
 
             {/* วันที่รับเงิน */}
-            <div className="flex items-center justify-between border-t border-zinc-200/80 pt-3.5 dark:border-zinc-800">
+            <div className="flex items-center justify-between border-t border-hairline pt-3.5">
               <label
                 htmlFor="settle-action-date"
-                className="text-xs font-medium text-zinc-600 dark:text-zinc-400"
+                className="text-xs font-semibold text-zinc-600 dark:text-zinc-400"
               >
                 วันที่รับเงินจริง
               </label>
@@ -281,22 +283,30 @@ export function SettleLoanSheet({
                   const parsed = parseInputDate(e.target.value);
                   if (parsed) setActionDate(parsed);
                 }}
-                className="num h-9 rounded-lg border border-zinc-200 bg-white px-2.5 text-xs font-medium text-zinc-950 dark:border-zinc-700 dark:bg-[#1f1f1f] dark:text-zinc-100"
+                className="num h-11 rounded-xl border border-hairline bg-elevated px-3 text-sm font-medium text-zinc-950 dark:text-zinc-100"
               />
             </div>
           </>
         ) : (
-          <div className="rounded-xl border border-zinc-200 bg-zinc-50 p-4 dark:border-zinc-800 dark:bg-[#1a1a1a]">
-            <div className="text-sm font-semibold text-zinc-950 dark:text-zinc-50">
+          <div className="rounded-xl border border-red-500/25 bg-red-500/[0.06] p-4 dark:border-red-400/25 dark:bg-red-500/10">
+            <div className="text-sm font-bold text-zinc-950 dark:text-zinc-50">
               ยืนยันบันทึกหนี้เสีย {loan.name} ({formatBaht(loan.principal)})
             </div>
-            <p className="mt-1.5 text-xs leading-relaxed text-zinc-500 dark:text-zinc-400">
-              เงินต้น {formatBaht(loan.principal)} จะถูกตัดเป็นหนี้เสียและหักออกจากกำไรจริงทันที
+            <p className="mt-1.5 text-xs leading-relaxed text-zinc-600 dark:text-zinc-300">
+              เงินต้น <span className="num font-semibold">{formatBaht(loan.principal)}</span>{' '}
+              จะถูกตัดเป็นหนี้เสียและหักออกจากกำไรจริงทันที
               {loan.historicalRenewalInterest > 0 && (
                 <>
                   {' '}
-                  (เคยรับดอกต่อสัญญามาแล้ว {formatBaht(loan.historicalRenewalInterest)} ขาดทุนสุทธิ{' '}
-                  {formatBaht(Math.max(0, loan.principal - loan.historicalRenewalInterest))})
+                  (เคยรับดอกต่อสัญญามาแล้ว{' '}
+                  <span className="num font-semibold">
+                    {formatBaht(loan.historicalRenewalInterest)}
+                  </span>{' '}
+                  ขาดทุนสุทธิ{' '}
+                  <span className="num font-semibold">
+                    {formatBaht(Math.max(0, loan.principal - loan.historicalRenewalInterest))}
+                  </span>
+                  )
                 </>
               )}
             </p>

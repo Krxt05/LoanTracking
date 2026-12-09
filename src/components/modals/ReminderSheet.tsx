@@ -1,5 +1,5 @@
 // ─────────────────────────────────────────────────────────────
-// components/modals/ReminderSheet.tsx — ข้อความทวงหนี้ Messenger และแก้ไข Template (Monochrome)
+// components/modals/ReminderSheet.tsx — ข้อความทวงหนี้ Messenger และแก้ไข Template
 // ─────────────────────────────────────────────────────────────
 import { useEffect, useMemo, useState } from 'react';
 import { Copy, Send } from 'lucide-react';
@@ -117,7 +117,7 @@ export function ReminderSheet({
               setDraft(template);
               setIsEditingTemplate((v) => !v);
             }}
-            className="h-8 rounded-lg border border-zinc-200 px-2.5 text-xs font-medium text-zinc-700 hover:bg-zinc-50 dark:border-zinc-700 dark:text-zinc-300"
+            className="h-9 rounded-xl border border-hairline bg-surface px-3 text-xs font-semibold text-zinc-700 hover:bg-subtle dark:text-zinc-200"
           >
             {isEditingTemplate ? 'ดูตัวอย่าง' : 'แก้ข้อความหลัก'}
           </button>
@@ -129,26 +129,26 @@ export function ReminderSheet({
             type="button"
             disabled={isSaving || !draft.trim()}
             onClick={handleSaveTemplate}
-            className="h-10 w-full rounded-lg bg-zinc-950 text-sm font-semibold text-white disabled:opacity-45 dark:bg-zinc-100 dark:text-zinc-950"
+            className="h-12 w-full rounded-xl bg-zinc-950 text-sm font-bold text-white disabled:opacity-45 dark:bg-zinc-100 dark:text-zinc-950"
           >
             {isSaving ? 'กำลังบันทึก…' : 'บันทึกข้อความ'}
           </button>
         ) : (
-          <div className="grid grid-cols-2 gap-2">
+          <div className="grid grid-cols-2 gap-2.5">
             <button
               type="button"
               onClick={handleCopy}
-              className="flex h-10 items-center justify-center gap-1.5 rounded-lg border border-zinc-200 bg-white text-sm font-medium text-zinc-900 hover:bg-zinc-50 dark:border-zinc-700 dark:bg-[#1f1f1f] dark:text-zinc-100"
+              className="flex h-12 items-center justify-center gap-1.5 rounded-xl border border-hairline bg-surface text-sm font-semibold text-zinc-900 hover:bg-subtle dark:text-zinc-100"
             >
-              <Copy className="h-3.5 w-3.5 stroke-[1.75]" />
+              <Copy className="h-4 w-4 stroke-[1.9]" />
               <span>คัดลอก</span>
             </button>
             <button
               type="button"
               onClick={handleShareMessenger}
-              className="flex h-10 items-center justify-center gap-1.5 rounded-lg bg-zinc-950 text-sm font-semibold text-white hover:bg-zinc-800 dark:bg-zinc-100 dark:text-zinc-950"
+              className="flex h-12 items-center justify-center gap-1.5 rounded-xl bg-zinc-950 text-sm font-bold text-white hover:bg-zinc-800 dark:bg-zinc-100 dark:text-zinc-950 dark:hover:bg-zinc-200"
             >
-              <Send className="h-3.5 w-3.5 stroke-[1.75]" />
+              <Send className="h-4 w-4 stroke-[1.9]" />
               <span>ส่ง Messenger</span>
             </button>
           </div>
@@ -162,7 +162,7 @@ export function ReminderSheet({
             value={draft}
             onChange={(e) => setDraft(e.target.value)}
             placeholder="พิมพ์ข้อความทวงหนี้และบัญชีรับโอน…"
-            className="w-full rounded-lg border border-zinc-200 bg-white p-3 text-sm leading-relaxed text-zinc-950 outline-none focus:border-zinc-900 dark:border-zinc-700 dark:bg-[#1f1f1f] dark:text-zinc-100 dark:focus:border-zinc-300"
+            className="w-full rounded-xl border border-hairline bg-elevated p-3.5 text-base leading-relaxed text-zinc-950 outline-none focus:border-zinc-900 dark:text-zinc-100 dark:focus:border-zinc-300"
           />
 
           <div className="flex flex-wrap gap-1.5">
@@ -172,7 +172,7 @@ export function ReminderSheet({
                 type="button"
                 title={desc}
                 onClick={() => setDraft((d) => `${d}${token}`)}
-                className="h-7 rounded-md border border-zinc-200 bg-zinc-50 px-2 text-xs font-medium text-zinc-700 hover:bg-zinc-100 dark:border-zinc-800 dark:bg-[#1f1f1f] dark:text-zinc-300"
+                className="h-9 rounded-lg border border-hairline bg-subtle/80 px-2.5 text-xs font-semibold text-zinc-700 hover:bg-subtle dark:text-zinc-200"
               >
                 {token}
               </button>
@@ -182,26 +182,26 @@ export function ReminderSheet({
       ) : (
         <div className="space-y-3">
           {penEst && penEst.suggestedAmount > 0 && (
-            <div className="grid grid-cols-2 gap-1 rounded-lg bg-zinc-100 p-1 dark:bg-zinc-800">
+            <div className="grid grid-cols-2 gap-1 rounded-xl bg-subtle p-1">
               <button
                 type="button"
                 onClick={() => setMode('late-with-penalty')}
                 className={cn(
-                  'h-8 rounded-md text-xs font-medium',
+                  'h-10 rounded-lg text-xs font-semibold transition-colors',
                   mode === 'late-with-penalty'
-                    ? 'bg-white font-semibold text-zinc-950 shadow-2xs dark:bg-zinc-950 dark:text-zinc-50'
+                    ? 'bg-surface font-bold text-zinc-950 shadow-2xs dark:text-zinc-50'
                     : 'text-zinc-500 dark:text-zinc-400'
                 )}
               >
-                รวมค่าปรับ (+{formatBaht(penEst.suggestedAmount)})
+                รวมค่าปรับ (<span className="num">+{formatBaht(penEst.suggestedAmount)}</span>)
               </button>
               <button
                 type="button"
                 onClick={() => setMode('standard')}
                 className={cn(
-                  'h-8 rounded-md text-xs font-medium',
+                  'h-10 rounded-lg text-xs font-semibold transition-colors',
                   mode === 'standard'
-                    ? 'bg-white font-semibold text-zinc-950 shadow-2xs dark:bg-zinc-950 dark:text-zinc-50'
+                    ? 'bg-surface font-bold text-zinc-950 shadow-2xs dark:text-zinc-50'
                     : 'text-zinc-500 dark:text-zinc-400'
                 )}
               >
@@ -211,12 +211,12 @@ export function ReminderSheet({
           )}
 
           {isReminderTemplatePlaceholder(template) && (
-            <div className="text-xs text-amber-700 dark:text-amber-400">
+            <div className="rounded-lg bg-amber-500/10 px-3 py-2 text-xs font-medium text-amber-800 dark:bg-amber-500/15 dark:text-amber-300">
               ยังไม่ได้ระบุเลขบัญชีรับโอน กด "แก้ข้อความหลัก" ด้านบนเพื่อตั้งค่า
             </div>
           )}
 
-          <div className="rounded-lg border border-zinc-200 bg-zinc-50 p-3.5 text-sm leading-relaxed whitespace-pre-wrap break-words text-zinc-800 select-all dark:border-zinc-800 dark:bg-[#1f1f1f] dark:text-zinc-200">
+          <div className="rounded-xl border border-hairline bg-canvas p-4 text-sm leading-relaxed whitespace-pre-wrap break-words text-zinc-800 select-all dark:text-zinc-200">
             {renderedText}
           </div>
         </div>

@@ -1,16 +1,10 @@
 // ─────────────────────────────────────────────────────────────
 // pages/TodayPage.tsx — หน้าหลัก "วันนี้" สไตล์ Mercury / Linear
-// ใช้ Typography + Hairline Dividers แทนกล่องสีซ้อนกล่อง รองรับทั้ง iPhone และจอ宽 Desktop
+// ใช้ Typography + Hairline Matrix แทนกล่องสีซ้อนกล่อง อ่านตัวเลขชัดบน iPhone และจอใหญ่
 // ─────────────────────────────────────────────────────────────
 import { useEffect, useMemo, useState } from 'react';
 import { ArrowUpRight, ChevronDown, Plus } from 'lucide-react';
-import type {
-  AppTab,
-  DashboardSummary,
-  LoanFilterTab,
-  LoanRecord,
-  LoanStatusAction,
-} from '../types/loan';
+import type { AppTab, DashboardSummary, LoanFilterTab, LoanRecord, LoanStatusAction } from '../types/loan';
 import { groupLoansForToday } from '../lib/analytics';
 import { cn, formatBaht } from '../lib/format';
 import { estimateLoanPenalty, getDeadlineCountdown } from '../lib/loanCalc';
@@ -67,70 +61,63 @@ export function TodayPage({
     summary.totalBorrowed > 0 ? (summary.scamPrincipal / summary.totalBorrowed) * 100 : 0;
 
   return (
-    <div className="space-y-8">
-      {/* ── 1. Executive Financial Header (ไม่มีกล่องซ้อนกล่อง ใช้พื้นหลังเปิดและเส้นคั่นบาง) ── */}
+    <div className="space-y-7">
+      {/* ── 1. Executive Financial Header (ไม่มีกล่องสีซ้อนกล่อง ใช้พื้นหลังเปิดและเส้นคั่นบาง 1px) ── */}
       <section>
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div>
             <div className="text-xs font-medium text-zinc-500 dark:text-zinc-400">
               เงินสดในบัญชีตอนนี้
             </div>
-            <div className="num mt-1 text-4xl font-semibold tracking-tight text-zinc-950 sm:text-5xl dark:text-zinc-50">
+            <div
+              className={cn(
+                'num mt-1 text-4xl font-bold tracking-tight sm:text-5xl',
+                summary.available < 0
+                  ? 'text-red-600 dark:text-red-400'
+                  : 'text-zinc-950 dark:text-zinc-50'
+              )}
+            >
               {formatBaht(summary.available)}
             </div>
             <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs">
               <button
                 type="button"
                 onClick={onOpenReconcile}
-                className="inline-flex items-center gap-1 font-medium text-zinc-700 underline decoration-zinc-300 underline-offset-4 hover:text-zinc-950 dark:text-zinc-300 dark:decoration-zinc-700 dark:hover:text-white"
+                className="inline-flex min-h-[32px] items-center gap-1 font-semibold text-zinc-700 underline decoration-zinc-300 underline-offset-4 hover:text-zinc-950 dark:text-zinc-300 dark:decoration-zinc-700 dark:hover:text-white"
               >
                 <span>เทียบยอดกับแอปธนาคาร</span>
                 <ArrowUpRight className="h-3.5 w-3.5" />
               </button>
               <span className="text-zinc-300 dark:text-zinc-700">·</span>
-              <button
-                type="button"
-                onClick={() => onNavigateTab('stats')}
-                className="text-zinc-500 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-200"
-              >
-                สัปดาห์นี้{' '}
-                <span
-                  className={cn(
-                    'num font-semibold',
-                    thisWeekProfit >= 0
-                      ? 'text-emerald-700 dark:text-emerald-400'
-                      : 'text-red-600 dark:text-red-400'
-                  )}
-                >
-                  {formatBaht(thisWeekProfit, { signed: true })}
-                </span>
-              </button>
+              <span className="num text-zinc-500 dark:text-zinc-400">
+                พอร์ตปัจจุบัน {formatBaht(summary.totalLimit)}
+              </span>
             </div>
           </div>
 
-          {/* ปุ่มปล่อยกู้ด่วนบนมือถือ (อยู่ในระยะสายตาชัดเจนแต่ไม่รก) */}
+          {/* ปุ่มปล่อยกู้ด่วนบนมือถือ (สูง 44px กดนิ้วเดียวถนัด) */}
           <button
             type="button"
             onClick={onOpenNewLoan}
-            className="flex h-10 items-center gap-1.5 rounded-lg bg-zinc-950 px-4 text-sm font-semibold text-white hover:bg-zinc-800 md:hidden dark:bg-zinc-100 dark:text-zinc-950"
+            className="flex h-11 items-center gap-1.5 rounded-xl bg-zinc-950 px-4 text-sm font-semibold text-white hover:bg-zinc-800 md:hidden dark:bg-zinc-100 dark:text-zinc-950 dark:hover:bg-zinc-200"
           >
-            <Plus className="h-4 w-4 stroke-[2]" />
+            <Plus className="h-4 w-4 stroke-[2.2]" />
             <span>ปล่อยกู้</span>
           </button>
         </div>
 
-        {/* แถบตัวเลขหลัก 3 ช่อง คั่นด้วยเส้นตรง 1px (ไม่ต้องมีกล่องสีพาสเทล) */}
-        <div className="mt-6 grid grid-cols-3 divide-x divide-zinc-200 border-y border-zinc-200 py-4 dark:divide-zinc-800 dark:border-zinc-800">
+        {/* ตารางตัวเลขหลัก 4 ช่องแบบ Hairline Matrix (2x2 บน iPhone ไม่เบียดตัวเลข / 4x1 บนจอใหญ่) */}
+        <div className="mt-5 grid grid-cols-2 gap-px border-y border-hairline bg-hairline sm:grid-cols-4">
           <button
             type="button"
             onClick={() => onNavigateTab('loans', 'active')}
-            className="group pr-3 text-left sm:pr-6"
+            className="group bg-canvas py-3.5 pr-3 text-left transition-colors hover:bg-subtle/60 sm:px-5 sm:py-4 sm:first:pl-0"
           >
-            <div className="flex items-center justify-between text-xs text-zinc-500 dark:text-zinc-400">
+            <div className="flex items-center justify-between text-xs font-medium text-zinc-500 dark:text-zinc-400">
               <span>ปล่อยข้างนอก</span>
-              <ArrowUpRight className="h-3.5 w-3.5 opacity-0 transition-opacity group-hover:opacity-100" />
+              <ArrowUpRight className="h-3.5 w-3.5 opacity-40 transition-opacity group-hover:opacity-100" />
             </div>
-            <div className="num mt-1 text-lg font-semibold text-zinc-950 sm:text-2xl dark:text-zinc-50">
+            <div className="num mt-1 text-xl font-bold tracking-tight text-zinc-950 sm:text-2xl dark:text-zinc-50">
               {formatBaht(summary.unpaidPrincipal)}
             </div>
             <div className="num mt-0.5 text-xs text-zinc-500 dark:text-zinc-400">
@@ -141,15 +128,15 @@ export function TodayPage({
           <button
             type="button"
             onClick={() => onNavigateTab('stats')}
-            className="group px-3 text-left sm:px-6"
+            className="group bg-canvas py-3.5 pl-3.5 text-left transition-colors hover:bg-subtle/60 sm:px-5 sm:py-4"
           >
-            <div className="flex items-center justify-between text-xs text-zinc-500 dark:text-zinc-400">
+            <div className="flex items-center justify-between text-xs font-medium text-zinc-500 dark:text-zinc-400">
               <span>กำไรจริงสุทธิ</span>
-              <ArrowUpRight className="h-3.5 w-3.5 opacity-0 transition-opacity group-hover:opacity-100" />
+              <ArrowUpRight className="h-3.5 w-3.5 opacity-40 transition-opacity group-hover:opacity-100" />
             </div>
             <div
               className={cn(
-                'num mt-1 text-lg font-semibold sm:text-2xl',
+                'num mt-1 text-xl font-bold tracking-tight sm:text-2xl',
                 summary.realProfit >= 0
                   ? 'text-emerald-700 dark:text-emerald-400'
                   : 'text-red-600 dark:text-red-400'
@@ -164,25 +151,49 @@ export function TodayPage({
 
           <button
             type="button"
-            onClick={() => onNavigateTab('loans', 'defaulted')}
-            className="group pl-3 text-left sm:pl-6"
+            onClick={() => onNavigateTab('stats')}
+            className="group bg-canvas py-3.5 pr-3 text-left transition-colors hover:bg-subtle/60 sm:px-5 sm:py-4"
           >
-            <div className="flex items-center justify-between text-xs text-zinc-500 dark:text-zinc-400">
-              <span>หนี้เสีย</span>
-              <ArrowUpRight className="h-3.5 w-3.5 opacity-0 transition-opacity group-hover:opacity-100" />
+            <div className="flex items-center justify-between text-xs font-medium text-zinc-500 dark:text-zinc-400">
+              <span>กำไรสัปดาห์นี้</span>
+              <ArrowUpRight className="h-3.5 w-3.5 opacity-40 transition-opacity group-hover:opacity-100" />
             </div>
             <div
               className={cn(
-                'num mt-1 text-lg font-semibold sm:text-2xl',
+                'num mt-1 text-xl font-bold tracking-tight sm:text-2xl',
+                thisWeekProfit >= 0
+                  ? 'text-emerald-700 dark:text-emerald-400'
+                  : 'text-red-600 dark:text-red-400'
+              )}
+            >
+              {formatBaht(thisWeekProfit, { signed: true })}
+            </div>
+            <div className="mt-0.5 text-xs text-zinc-500 dark:text-zinc-400">
+              รอบจันทร์–อาทิตย์นี้
+            </div>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => onNavigateTab('loans', 'defaulted')}
+            className="group bg-canvas py-3.5 pl-3.5 text-left transition-colors hover:bg-subtle/60 sm:py-4 sm:pr-0 sm:pl-5"
+          >
+            <div className="flex items-center justify-between text-xs font-medium text-zinc-500 dark:text-zinc-400">
+              <span>หนี้เสีย</span>
+              <ArrowUpRight className="h-3.5 w-3.5 opacity-40 transition-opacity group-hover:opacity-100" />
+            </div>
+            <div
+              className={cn(
+                'num mt-1 text-xl font-bold tracking-tight sm:text-2xl',
                 summary.scamPrincipal > 0
-                  ? 'text-zinc-950 dark:text-zinc-50'
+                  ? 'text-red-600 dark:text-red-400'
                   : 'text-zinc-400 dark:text-zinc-500'
               )}
             >
               {formatBaht(summary.scamPrincipal)}
             </div>
             <div className="num mt-0.5 text-xs text-zinc-500 dark:text-zinc-400">
-              {summary.scamCount} ราย · {nplPct.toFixed(1)}%
+              {summary.scamCount} ราย · NPL {nplPct.toFixed(1)}%
             </div>
           </button>
         </div>
@@ -192,12 +203,12 @@ export function TodayPage({
       <div className="grid gap-8 lg:grid-cols-12">
         {/* คอลัมน์ซ้าย (งานทวงด่วนวันนี้ & ค้างชำระ) */}
         <div className="space-y-6 lg:col-span-8">
-          {/* แถบสถานะเส้นตาย 16:00 น. แบบมินิมอล */}
-          <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
-            <div className="flex items-center gap-2 font-medium text-zinc-700 dark:text-zinc-300">
+          {/* แถบสถานะเส้นตาย 16:00 น. */}
+          <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-hairline bg-surface px-3.5 py-2.5 text-xs">
+            <div className="flex items-center gap-2 font-semibold text-zinc-800 dark:text-zinc-200">
               <span
                 className={cn(
-                  'h-2 w-2 rounded-full',
+                  'h-2 w-2 shrink-0 rounded-full',
                   queues.overdue.length > 0 || deadline.isPastDeadline
                     ? 'bg-red-500'
                     : urgentLoans.length > 0
@@ -210,29 +221,34 @@ export function TodayPage({
             {urgentLoans.length > 0 && (
               <div className="num text-zinc-500 dark:text-zinc-400">
                 ต้องตาม {urgentLoans.length} ราย · ปิดรวม{' '}
-                <span className="font-semibold text-zinc-900 dark:text-zinc-100">
+                <span className="font-bold text-zinc-950 dark:text-zinc-50">
                   {formatBaht(urgentCloseTotal)}
                 </span>{' '}
-                (ต่อดอก {formatBaht(urgentRenewTotal)})
+                · ต่อดอก{' '}
+                <span className="font-semibold text-zinc-700 dark:text-zinc-300">
+                  {formatBaht(urgentRenewTotal)}
+                </span>
               </div>
             )}
           </div>
 
           {urgentLoans.length === 0 && (
-            <div className="rounded-xl border border-zinc-200 bg-white px-6 py-10 text-center dark:border-zinc-800 dark:bg-[#141414]">
-              <div className="text-sm font-semibold text-zinc-950 dark:text-zinc-50">
+            <div className="rounded-2xl border border-hairline bg-surface px-6 py-10 text-center">
+              <div className="text-sm font-bold text-zinc-950 dark:text-zinc-50">
                 ไม่มีรายการครบกำหนดหรือค้างชำระในวันนี้
               </div>
               <p className="mt-1 text-xs text-zinc-500 dark:text-zinc-400">
                 สัญญากำลังเดินอยู่ {summary.activeCount} รายการ · เงินสดพร้อมปล่อย{' '}
-                <span className="num">{formatBaht(summary.available)}</span>
+                <span className="num font-semibold text-zinc-800 dark:text-zinc-200">
+                  {formatBaht(summary.available)}
+                </span>
               </p>
               <button
                 type="button"
                 onClick={onOpenNewLoan}
-                className="mt-4 inline-flex h-9 items-center gap-1.5 rounded-lg bg-zinc-950 px-4 text-xs font-semibold text-white hover:bg-zinc-800 dark:bg-zinc-100 dark:text-zinc-950"
+                className="mt-4 inline-flex h-11 items-center gap-1.5 rounded-xl bg-zinc-950 px-5 text-xs font-semibold text-white hover:bg-zinc-800 dark:bg-zinc-100 dark:text-zinc-950 dark:hover:bg-zinc-200"
               >
-                <Plus className="h-3.5 w-3.5 stroke-[2]" />
+                <Plus className="h-4 w-4 stroke-[2.2]" />
                 <span>ปล่อยกู้รายการใหม่</span>
               </button>
             </div>
@@ -242,16 +258,18 @@ export function TodayPage({
           {queues.overdue.length > 0 && (
             <section className="space-y-2.5">
               <div className="flex items-center justify-between">
-                <h2 className="text-sm font-semibold text-zinc-950 dark:text-zinc-50">
+                <h2 className="text-sm font-bold text-zinc-950 dark:text-zinc-50">
                   เลยกำหนดชำระ{' '}
-                  <span className="num ml-1 text-xs font-medium text-red-600 dark:text-red-400">
+                  <span className="num ml-1 rounded-md bg-red-500/12 px-1.5 py-0.5 text-xs font-bold text-red-600 dark:bg-red-500/18 dark:text-red-300">
                     {queues.overdue.length}
                   </span>
                 </h2>
-                <span className="text-xs text-zinc-400">ค่าปรับวันละ 200฿</span>
+                <span className="text-xs font-medium text-zinc-500 dark:text-zinc-400">
+                  ค่าปรับวันละ 200฿
+                </span>
               </div>
 
-              <div className="divide-y divide-zinc-200/80 overflow-hidden rounded-xl border border-zinc-200 bg-white dark:divide-zinc-800 dark:border-zinc-800 dark:bg-[#141414]">
+              <div className="divide-y divide-hairline overflow-hidden rounded-2xl border border-hairline bg-surface">
                 {queues.overdue.map((loan) => (
                   <CollectionCard
                     key={loan.id}
@@ -272,16 +290,18 @@ export function TodayPage({
           {queues.dueToday.length > 0 && (
             <section className="space-y-2.5">
               <div className="flex items-center justify-between">
-                <h2 className="text-sm font-semibold text-zinc-950 dark:text-zinc-50">
+                <h2 className="text-sm font-bold text-zinc-950 dark:text-zinc-50">
                   ครบกำหนดวันนี้{' '}
-                  <span className="num ml-1 text-xs font-medium text-zinc-500">
+                  <span className="num ml-1 rounded-md bg-amber-500/12 px-1.5 py-0.5 text-xs font-bold text-amber-800 dark:bg-amber-500/18 dark:text-amber-300">
                     {queues.dueToday.length}
                   </span>
                 </h2>
-                <span className="text-xs text-zinc-400">ส่งก่อน 16:00 · ช้าปรับ 20฿/ชม.</span>
+                <span className="text-xs font-medium text-zinc-500 dark:text-zinc-400">
+                  ส่งก่อน 16:00 · ช้าปรับ 20฿/ชม.
+                </span>
               </div>
 
-              <div className="divide-y divide-zinc-200/80 overflow-hidden rounded-xl border border-zinc-200 bg-white dark:divide-zinc-800 dark:border-zinc-800 dark:bg-[#141414]">
+              <div className="divide-y divide-hairline overflow-hidden rounded-2xl border border-hairline bg-surface">
                 {queues.dueToday.map((loan) => (
                   <CollectionCard
                     key={loan.id}
@@ -304,17 +324,17 @@ export function TodayPage({
           {queues.dueTomorrow.length > 0 && (
             <section className="space-y-2.5">
               <div className="flex items-center justify-between">
-                <h2 className="text-sm font-semibold text-zinc-950 dark:text-zinc-50">
+                <h2 className="text-sm font-bold text-zinc-950 dark:text-zinc-50">
                   ครบพรุ่งนี้{' '}
-                  <span className="num ml-1 text-xs font-normal text-zinc-500">
+                  <span className="num ml-1 text-xs font-semibold text-zinc-500">
                     {queues.dueTomorrow.length}
                   </span>
                 </h2>
-                <span className="num text-xs text-zinc-500">
+                <span className="num text-xs font-semibold text-zinc-600 dark:text-zinc-300">
                   {formatBaht(queues.dueTomorrow.reduce((s, l) => s + l.totalExpected, 0))}
                 </span>
               </div>
-              <div className="divide-y divide-zinc-200/80 overflow-hidden rounded-xl border border-zinc-200 bg-white dark:divide-zinc-800 dark:border-zinc-800 dark:bg-[#141414]">
+              <div className="divide-y divide-hairline overflow-hidden rounded-2xl border border-hairline bg-surface">
                 {queues.dueTomorrow.map((loan) => (
                   <UpcomingCompactCard
                     key={loan.id}
@@ -332,15 +352,15 @@ export function TodayPage({
               <button
                 type="button"
                 onClick={() => setShowUpcomingMobile((v) => !v)}
-                className="flex w-full items-center justify-between text-left lg:pointer-events-none"
+                className="flex min-h-[40px] w-full items-center justify-between text-left lg:pointer-events-none"
               >
-                <h2 className="text-sm font-semibold text-zinc-950 dark:text-zinc-50">
+                <h2 className="text-sm font-bold text-zinc-950 dark:text-zinc-50">
                   คิวถัดไป{' '}
-                  <span className="num ml-1 text-xs font-normal text-zinc-500">
+                  <span className="num ml-1 text-xs font-semibold text-zinc-500">
                     {queues.upcoming.length}
                   </span>
                 </h2>
-                <div className="flex items-center gap-1.5 text-xs text-zinc-500">
+                <div className="flex items-center gap-1.5 text-xs font-medium text-zinc-500 dark:text-zinc-400">
                   <span className="num">
                     ต้น {formatBaht(queues.upcoming.reduce((s, l) => s + l.principal, 0))}
                   </span>
@@ -355,7 +375,7 @@ export function TodayPage({
 
               <div
                 className={cn(
-                  'divide-y divide-zinc-200/80 overflow-hidden rounded-xl border border-zinc-200 bg-white dark:divide-zinc-800 dark:border-zinc-800 dark:bg-[#141414]',
+                  'divide-y divide-hairline overflow-hidden rounded-2xl border border-hairline bg-surface',
                   !showUpcomingMobile && urgentLoans.length > 0 ? 'hidden lg:block' : 'block'
                 )}
               >

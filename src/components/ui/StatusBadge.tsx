@@ -1,6 +1,7 @@
 // ─────────────────────────────────────────────────────────────
-// components/ui/StatusBadge.tsx — ป้ายสถานะแบบมินิมอลพร้อมจุดสีสื่อความหมาย (Dot Indicator)
+// components/ui/StatusBadge.tsx — ป้ายสถานะแบบมินิมอลพร้อมจุดสีสื่อความหมายชัดเจนทั้ง Light/Dark
 // ─────────────────────────────────────────────────────────────
+import React from 'react';
 import type { CustomerSummary, LoanRecord } from '../../types/loan';
 import { cn, diffCalendarDays, parseSheetDate, startOfDay } from '../../lib/format';
 
@@ -8,19 +9,19 @@ export type BadgeTone = 'emerald' | 'amber' | 'rose' | 'neutral';
 
 const TONE_STYLES: Record<BadgeTone, { pill: string; dot: string }> = {
   emerald: {
-    pill: 'bg-emerald-500/10 text-emerald-700 dark:bg-emerald-500/12 dark:text-emerald-400',
-    dot: 'bg-emerald-500',
+    pill: 'bg-emerald-500/10 text-emerald-700 ring-1 ring-inset ring-emerald-600/20 dark:bg-emerald-500/14 dark:text-emerald-300 dark:ring-emerald-400/25',
+    dot: 'bg-emerald-500 dark:bg-emerald-400',
   },
   amber: {
-    pill: 'bg-amber-500/10 text-amber-800 dark:bg-amber-500/12 dark:text-amber-300',
-    dot: 'bg-amber-500',
+    pill: 'bg-amber-500/12 text-amber-800 ring-1 ring-inset ring-amber-600/25 dark:bg-amber-500/15 dark:text-amber-300 dark:ring-amber-400/25',
+    dot: 'bg-amber-500 dark:bg-amber-400',
   },
   rose: {
-    pill: 'bg-red-500/10 text-red-700 dark:bg-red-500/14 dark:text-red-400',
-    dot: 'bg-red-500',
+    pill: 'bg-red-500/10 text-red-700 ring-1 ring-inset ring-red-600/20 dark:bg-red-500/16 dark:text-red-300 dark:ring-red-400/25',
+    dot: 'bg-red-500 dark:bg-red-400',
   },
   neutral: {
-    pill: 'bg-zinc-100 text-zinc-600 dark:bg-zinc-800/90 dark:text-zinc-300',
+    pill: 'bg-subtle text-zinc-700 ring-1 ring-inset ring-zinc-300/70 dark:text-zinc-300 dark:ring-zinc-700/80',
     dot: 'bg-zinc-400 dark:bg-zinc-500',
   },
 };
@@ -40,7 +41,7 @@ export function Badge({
   return (
     <span
       className={cn(
-        'inline-flex items-center gap-1.5 rounded-md px-2 py-0.5 text-xs font-medium whitespace-nowrap',
+        'inline-flex items-center gap-1.5 rounded-md px-2 py-0.5 text-xs font-semibold whitespace-nowrap',
         s.pill,
         className
       )}

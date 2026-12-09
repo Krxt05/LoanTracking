@@ -1,5 +1,5 @@
 // ─────────────────────────────────────────────────────────────
-// pages/LoansPage.tsx — สมุดทะเบียนลูกหนี้ (Desktop = Data Table แบบ Stripe / Mobile = Clean Ledger)
+// pages/LoansPage.tsx — สมุดทะเบียนลูกหนี้ (Desktop = Data Table แบบ Stripe / Mobile = Hairline Ledger)
 // ─────────────────────────────────────────────────────────────
 import { useEffect, useMemo, useState } from 'react';
 import { Search, Send, X } from 'lucide-react';
@@ -117,12 +117,28 @@ export function LoansPage({
     { id: 'withdrawn', label: 'เบิกออก', count: counts.withdrawn },
   ];
 
-  const totalFilteredPrincipal = filteredLoans.reduce((s, l) => s + l.principal, 0);
+  const filterSummary = useMemo(() => {
+    if (filter === 'customers' || filteredLoans.length === 0) return null;
+    if (filter === 'renewed') {
+      const totalInterest = filteredLoans.reduce((s, l) => s + (l.paidInterest || l.expectedInterest), 0);
+      return { label: 'รับดอกต่อรวม', amount: `+${formatBaht(totalInterest)}`, tone: 'emerald' as const };
+    }
+    if (filter === 'withdrawn') {
+      const totalWithdrawn = filteredLoans.reduce((s, l) => s + l.principal, 0);
+      return { label: 'ยอดเบิกรวม', amount: formatBaht(totalWithdrawn), tone: 'neutral' as const };
+    }
+    if (filter === 'defaulted') {
+      const totalScam = filteredLoans.reduce((s, l) => s + l.principal, 0);
+      return { label: 'ต้นโดนบิดรวม', amount: formatBaht(totalScam), tone: 'rose' as const };
+    }
+    const totalPrincipal = filteredLoans.reduce((s, l) => s + l.principal, 0);
+    return { label: 'ต้นรวม', amount: formatBaht(totalPrincipal), tone: 'neutral' as const };
+  }, [filter, filteredLoans]);
 
   return (
     <div className="space-y-4">
-      {/* แถบตัวกรองแบบ Underline Tab (สไตล์ Linear / Stripe) */}
-      <div className="no-scrollbar flex items-center gap-5 overflow-x-auto border-b border-zinc-200 dark:border-zinc-800">
+      {/* แถบตัวกรองแบบ Underline Tab กดง่ายบนมือถือ (สูง >= 44px) */}
+      <div className="no-scrollbar flex items-center gap-5 overflow-x-auto border-b border-hairline">
         {filterTabs.map((t) => {
           const active = filter === t.id;
           return (
@@ -131,14 +147,23 @@ export function LoansPage({
               type="button"
               onClick={() => setFilter(t.id)}
               className={cn(
-                'relative flex shrink-0 items-center gap-1.5 pb-3 text-sm transition-colors',
+                'relative flex min-h-[44px] shrink-0 items-center gap-1.5 pt-1 pb-3 text-sm transition-colors',
                 active
-                  ? 'font-semibold text-zinc-950 dark:text-zinc-50'
+                  ? 'font-bold text-zinc-950 dark:text-zinc-50'
                   : 'font-medium text-zinc-500 hover:text-zinc-800 dark:text-zinc-400 dark:hover:text-zinc-200'
               )}
             >
               <span>{t.label}</span>
-              <span className="num text-xs text-zinc-400 dark:text-zinc-500">{t.count}</span>
+              <span
+                className={cn(
+                  'num text-xs',
+                  active
+                    ? 'font-semibold text-zinc-700 dark:text-zinc-300'
+                    : 'text-zinc-400 dark:text-zinc-500'
+                )}
+              >
+                {t.count}
+              </span>
               {active && (
                 <span className="absolute inset-x-0 bottom-0 h-0.5 bg-zinc-950 dark:bg-zinc-100" />
               )}
@@ -147,26 +172,26 @@ export function LoansPage({
         })}
       </div>
 
-      {/* ค้นหา + เรียงลำดับ + สรุปยอด */}
-      <div className="flex flex-wrap items-center justify-between gap-2">
+      {/* ค้นหา + เรียงลำดับ + สรุปยอด (สูง 44px บนมือถือ) */}
+      <div className="flex flex-wrap items-center justify-between gap-2.5">
         <div className="flex flex-1 items-center gap-2 sm:max-w-md">
           <div className="relative flex-1">
-            <Search className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-zinc-400 stroke-[1.75]" />
+            <Search className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-zinc-400 stroke-[1.8]" />
             <input
               type="text"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder="ค้นหาชื่อ หรือรหัส L050…"
-              className="h-9 w-full rounded-lg border border-zinc-200 bg-white pr-8 pl-9 text-sm text-zinc-950 outline-none focus:border-zinc-900 dark:border-zinc-800 dark:bg-[#141414] dark:text-zinc-100 dark:focus:border-zinc-400"
+              className="h-11 w-full rounded-xl border border-hairline bg-surface pr-9 pl-10 text-base text-zinc-950 outline-none focus:border-zinc-900 md:h-10 md:text-sm dark:text-zinc-100 dark:focus:border-zinc-300"
             />
             {query && (
               <button
                 type="button"
                 onClick={() => setQuery('')}
                 aria-label="ล้างคำค้นหา"
-                className="absolute top-1/2 right-2 flex h-5 w-5 -translate-y-1/2 items-center justify-center rounded-md text-zinc-400 hover:text-zinc-700"
+                className="absolute top-1/2 right-1.5 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-lg text-zinc-400 hover:bg-subtle hover:text-zinc-800 dark:hover:text-zinc-200"
               >
-                <X className="h-3.5 w-3.5" />
+                <X className="h-4 w-4" />
               </button>
             )}
           </div>
@@ -175,7 +200,7 @@ export function LoansPage({
             value={sortBy}
             onChange={(e) => setSortBy(e.target.value as LoanSortBy)}
             aria-label="เรียงลำดับ"
-            className="h-9 rounded-lg border border-zinc-200 bg-white px-2.5 text-xs font-medium text-zinc-700 outline-none dark:border-zinc-800 dark:bg-[#141414] dark:text-zinc-300"
+            className="h-11 rounded-xl border border-hairline bg-surface px-3 text-xs font-semibold text-zinc-700 outline-none focus:border-zinc-900 md:h-10 dark:text-zinc-200 dark:focus:border-zinc-300"
           >
             <option value="due-asc">ใกล้ครบก่อน</option>
             <option value="overdue-desc">ค้างนานสุด</option>
@@ -185,11 +210,20 @@ export function LoansPage({
           </select>
         </div>
 
-        {filter !== 'customers' && filteredLoans.length > 0 && (
+        {filterSummary && (
           <div className="num text-xs text-zinc-500 dark:text-zinc-400">
-            {filteredLoans.length} รายการ · ต้นรวม{' '}
-            <span className="font-semibold text-zinc-900 dark:text-zinc-100">
-              {formatBaht(totalFilteredPrincipal)}
+            {filteredLoans.length} รายการ · {filterSummary.label}{' '}
+            <span
+              className={cn(
+                'font-bold',
+                filterSummary.tone === 'emerald'
+                  ? 'text-emerald-700 dark:text-emerald-400'
+                  : filterSummary.tone === 'rose'
+                    ? 'text-red-600 dark:text-red-400'
+                    : 'text-zinc-950 dark:text-zinc-100'
+              )}
+            >
+              {filterSummary.amount}
             </span>
           </div>
         )}
@@ -197,7 +231,7 @@ export function LoansPage({
 
       {/* แสดงผล: หมวดรายคน vs หมวดสัญญา */}
       {filter === 'customers' ? (
-        <div className="divide-y divide-zinc-200/80 overflow-hidden rounded-xl border border-zinc-200 bg-white dark:divide-zinc-800 dark:border-zinc-800 dark:bg-[#141414]">
+        <div className="divide-y divide-hairline overflow-hidden rounded-2xl border border-hairline bg-surface">
           {filteredCustomers.map((customer) => (
             <CustomerCard
               key={customer.name}
@@ -214,8 +248,8 @@ export function LoansPage({
         </div>
       ) : (
         <>
-          {/* มือถือ: รายการแบบ Ledger ต่อเนื่อง */}
-          <div className="divide-y divide-zinc-200/80 overflow-hidden rounded-xl border border-zinc-200 bg-white md:hidden dark:divide-zinc-800 dark:border-zinc-800 dark:bg-[#141414]">
+          {/* มือถือ: รายการแบบ Hairline Ledger ต่อเนื่อง */}
+          <div className="divide-y divide-hairline overflow-hidden rounded-2xl border border-hairline bg-surface md:hidden">
             {filteredLoans.map((loan) => (
               <LoanRowCard
                 key={loan.id}
@@ -232,21 +266,21 @@ export function LoansPage({
           </div>
 
           {/* จอใหญ่ Desktop: ตารางข้อมูลความหนาแน่นสูงสไตล์ Stripe Dashboard */}
-          <div className="hidden overflow-hidden rounded-xl border border-zinc-200 bg-white md:block dark:border-zinc-800 dark:bg-[#141414]">
+          <div className="hidden overflow-hidden rounded-2xl border border-hairline bg-surface md:block">
             <table className="w-full border-collapse text-left">
               <thead>
-                <tr className="border-b border-zinc-200 bg-zinc-50/70 text-xs font-medium text-zinc-500 dark:border-zinc-800 dark:bg-zinc-900/40 dark:text-zinc-400">
-                  <th className="py-2.5 pr-3 pl-4 font-medium">รหัส</th>
-                  <th className="px-3 py-2.5 font-medium">ผู้กู้</th>
-                  <th className="px-3 py-2.5 font-medium">สถานะ</th>
-                  <th className="px-3 py-2.5 text-right font-medium">เงินต้น</th>
-                  <th className="px-3 py-2.5 text-right font-medium">ดอกเบี้ย</th>
-                  <th className="px-3 py-2.5 text-right font-medium">กำหนดชำระ</th>
-                  <th className="px-3 py-2.5 text-right font-medium">ยอดรวม</th>
-                  <th className="py-2.5 pr-4 pl-3 text-right font-medium" />
+                <tr className="border-b border-hairline bg-subtle/60 text-xs font-semibold text-zinc-500 dark:text-zinc-400">
+                  <th className="py-3 pr-3 pl-4 font-semibold">รหัส</th>
+                  <th className="px-3 py-3 font-semibold">ผู้กู้</th>
+                  <th className="px-3 py-3 font-semibold">สถานะ</th>
+                  <th className="px-3 py-3 text-right font-semibold">เงินต้น</th>
+                  <th className="px-3 py-3 text-right font-semibold">ดอกเบี้ย</th>
+                  <th className="px-3 py-3 text-right font-semibold">กำหนดชำระ</th>
+                  <th className="px-3 py-3 text-right font-semibold">ยอดรวม</th>
+                  <th className="py-3 pr-4 pl-3 text-right font-semibold" />
                 </tr>
               </thead>
-              <tbody className="divide-y divide-zinc-200/70 text-sm dark:divide-zinc-800/80">
+              <tbody className="divide-y divide-hairline text-sm">
                 {filteredLoans.map((loan) => {
                   const active = isLoanActive(loan);
                   const displayTotal =
@@ -261,8 +295,8 @@ export function LoansPage({
                       onClick={() => onSelectLoan(loan)}
                       className="cursor-pointer transition-colors hover:bg-zinc-50/90 dark:hover:bg-white/[0.025]"
                     >
-                      <td className="num py-3 pr-3 pl-4 text-xs text-zinc-400">{loan.id}</td>
-                      <td className="px-3 py-3 font-medium text-zinc-950 dark:text-zinc-100">
+                      <td className="num py-3.5 pr-3 pl-4 text-xs text-zinc-400">{loan.id}</td>
+                      <td className="px-3 py-3.5 font-semibold text-zinc-950 dark:text-zinc-100">
                         {loan.name}
                         {loan.historicalRenewalCount > 0 && active && (
                           <span className="ml-2 text-xs font-normal text-zinc-400">
@@ -270,22 +304,22 @@ export function LoansPage({
                           </span>
                         )}
                       </td>
-                      <td className="px-3 py-3">
+                      <td className="px-3 py-3.5">
                         <LoanStatusBadge loan={loan} />
                       </td>
-                      <td className="num px-3 py-3 text-right text-zinc-700 dark:text-zinc-300">
+                      <td className="num px-3 py-3.5 text-right text-zinc-700 dark:text-zinc-300">
                         {formatBaht(loan.principal)}
                       </td>
-                      <td className="num px-3 py-3 text-right text-emerald-700 dark:text-emerald-400">
+                      <td className="num px-3 py-3.5 text-right font-medium text-emerald-700 dark:text-emerald-400">
                         {loan.isWithdrawn || loan.isScam
                           ? '—'
                           : `+${formatBaht(loan.expectedInterest)}`}
                       </td>
                       <td
                         className={cn(
-                          'num px-3 py-3 text-right text-xs',
+                          'num px-3 py-3.5 text-right text-xs',
                           loan.isOverdue
-                            ? 'font-medium text-red-600 dark:text-red-400'
+                            ? 'font-semibold text-red-600 dark:text-red-400'
                             : 'text-zinc-500 dark:text-zinc-400'
                         )}
                       >
@@ -293,7 +327,14 @@ export function LoansPage({
                           ? formatThaiShortDate(loan.borrowDate)
                           : formatThaiShortDate(loan.dueDate)}
                       </td>
-                      <td className="num px-3 py-3 text-right font-semibold text-zinc-950 dark:text-zinc-50">
+                      <td
+                        className={cn(
+                          'num px-3 py-3.5 text-right font-bold',
+                          loan.isScam
+                            ? 'text-red-600 dark:text-red-400'
+                            : 'text-zinc-950 dark:text-zinc-50'
+                        )}
+                      >
                         {formatBaht(displayTotal)}
                       </td>
                       <td className="py-3 pr-4 pl-3 text-right">
@@ -305,9 +346,9 @@ export function LoansPage({
                               onRemindLoan(loan);
                             }}
                             aria-label={`ทวง ${loan.name}`}
-                            className="inline-flex h-7 w-7 items-center justify-center rounded-md border border-zinc-200 text-zinc-500 hover:bg-zinc-100 hover:text-zinc-900 dark:border-zinc-800 dark:text-zinc-400 dark:hover:bg-zinc-800"
+                            className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-hairline bg-surface text-zinc-500 hover:bg-subtle hover:text-zinc-950 dark:text-zinc-400 dark:hover:text-white"
                           >
-                            <Send className="h-3.5 w-3.5 stroke-[1.75]" />
+                            <Send className="h-3.5 w-3.5 stroke-[1.8]" />
                           </button>
                         )}
                       </td>

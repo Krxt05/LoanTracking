@@ -1,7 +1,7 @@
 // ─────────────────────────────────────────────────────────────
-// components/charts/PortfolioChart.tsx — กราฟพอร์ตสุทธิสไตล์ Editorial Fintech (Monochrome Stroke)
+// components/charts/PortfolioChart.tsx — กราฟพอร์ตสุทธิสไตล์ Editorial Fintech (รองรับทั้งแตะและลากนิ้วบน iPhone)
 // ─────────────────────────────────────────────────────────────
-import { useMemo, useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import type { PortfolioPoint } from '../../lib/analytics';
 import { cn, formatBaht } from '../../lib/format';
 
@@ -35,7 +35,7 @@ export function PortfolioChart({ series, initialCapital }: PortfolioChartProps) 
   const W = 540;
   const H = 180;
   const padL = 6;
-  const padR = 44;
+  const padR = 46;
   const padT = 12;
   const padB = 24;
   const cW = W - padL - padR;
@@ -78,40 +78,53 @@ export function PortfolioChart({ series, initialCapital }: PortfolioChartProps) 
   const selected = activeIdx !== null && pts[activeIdx] ? pts[activeIdx] : null;
   const selectedVal = selected ? (selected.portfolio ?? selected.forecast ?? 0) : 0;
 
+  const resolveIndexFromClientX = (svg: SVGSVGElement, clientX: number) => {
+    const rect = svg.getBoundingClientRect();
+    const relX = ((clientX - rect.left) / rect.width) * W;
+    const idx = Math.round(((relX - padL) / cW) * (pts.length - 1));
+    return Math.max(0, Math.min(pts.length - 1, idx));
+  };
+
+  const handleTouchScrub = (e: React.TouchEvent<SVGSVGElement>) => {
+    if (e.touches.length === 0) return;
+    const clamped = resolveIndexFromClientX(e.currentTarget, e.touches[0].clientX);
+    setActiveIdx(clamped);
+  };
+
   return (
     <div>
       <div className="mb-4 flex items-start justify-between gap-2">
         <div>
-          <h3 className="text-sm font-semibold text-zinc-950 dark:text-zinc-50">
+          <h3 className="text-sm font-bold text-zinc-950 dark:text-zinc-50">
             มูลค่าพอร์ตสุทธิ
           </h3>
           {selected ? (
             <div className="mt-0.5 flex flex-wrap items-center gap-2 text-xs">
-              <span className="num font-semibold text-zinc-950 dark:text-zinc-50">
+              <span className="num text-sm font-bold text-zinc-950 dark:text-zinc-50">
                 {formatBaht(selectedVal)}
               </span>
-              <span className="text-zinc-500">
+              <span className="text-zinc-500 dark:text-zinc-400">
                 {selected.isForecast ? `คาดการณ์ ${selected.label}` : selected.label}
               </span>
               {selected.earned > 0 && (
-                <span className="num text-emerald-700 dark:text-emerald-400">
+                <span className="num font-semibold text-emerald-700 dark:text-emerald-400">
                   +{formatBaht(selected.earned)}
                 </span>
               )}
               {selected.scam > 0 && (
-                <span className="num text-red-600 dark:text-red-400">
+                <span className="num font-semibold text-red-600 dark:text-red-400">
                   −{formatBaht(selected.scam)}
                 </span>
               )}
             </div>
           ) : (
             <p className="mt-0.5 text-xs text-zinc-500 dark:text-zinc-400">
-              แตะบนกราฟเพื่อดูยอดรายวัน · เส้นประคือคาดการณ์
+              แตะหรือลากบนกราฟเพื่อดูยอดรายวัน · เส้นประคือคาดการณ์
             </p>
           )}
         </div>
 
-        <div className="flex shrink-0 gap-0.5 rounded-lg bg-zinc-100 p-0.5 dark:bg-zinc-800">
+        <div className="flex shrink-0 gap-0.5 rounded-xl bg-subtle p-1">
           {(['1M', '3M', 'ALL'] as Timeframe[]).map((tf) => (
             <button
               key={tf}
@@ -121,9 +134,9 @@ export function PortfolioChart({ series, initialCapital }: PortfolioChartProps) 
                 setActiveIdx(null);
               }}
               className={cn(
-                'rounded-md px-2 py-1 text-xs font-medium',
+                'h-7 rounded-lg px-2.5 text-xs font-semibold transition-colors',
                 timeframe === tf
-                  ? 'bg-white text-zinc-950 shadow-2xs dark:bg-zinc-700 dark:text-white'
+                  ? 'bg-surface text-zinc-950 shadow-2xs dark:text-white'
                   : 'text-zinc-500 dark:text-zinc-400'
               )}
             >
@@ -135,18 +148,17 @@ export function PortfolioChart({ series, initialCapital }: PortfolioChartProps) 
 
       <svg
         viewBox={`0 0 ${W} ${H}`}
-        className="h-44 w-full select-none overflow-visible text-zinc-950 dark:text-zinc-100"
+        className="h-44 w-full touch-pan-y select-none overflow-visible text-zinc-950 dark:text-zinc-100"
         onClick={(e) => {
-          const rect = e.currentTarget.getBoundingClientRect();
-          const relX = ((e.clientX - rect.left) / rect.width) * W;
-          const idx = Math.round(((relX - padL) / cW) * (pts.length - 1));
-          const clamped = Math.max(0, Math.min(pts.length - 1, idx));
+          const clamped = resolveIndexFromClientX(e.currentTarget, e.clientX);
           setActiveIdx((prev) => (prev === clamped ? null : clamped));
         }}
+        onTouchStart={handleTouchScrub}
+        onTouchMove={handleTouchScrub}
       >
         <defs>
           <linearGradient id="pf-mono-grad" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stopColor="currentColor" stopOpacity="0.10" />
+            <stop offset="0%" stopColor="currentColor" stopOpacity="0.11" />
             <stop offset="100%" stopColor="currentColor" stopOpacity="0.0" />
           </linearGradient>
         </defs>
@@ -182,7 +194,7 @@ export function PortfolioChart({ series, initialCapital }: PortfolioChartProps) 
             d={histPath}
             fill="none"
             stroke="currentColor"
-            strokeWidth="1.8"
+            strokeWidth="2"
             strokeLinejoin="round"
             strokeLinecap="round"
           />
@@ -193,7 +205,7 @@ export function PortfolioChart({ series, initialCapital }: PortfolioChartProps) 
             d={fcPath}
             fill="none"
             stroke="currentColor"
-            strokeWidth="1.5"
+            strokeWidth="1.6"
             strokeDasharray="4 4"
             strokeOpacity="0.4"
             strokeLinejoin="round"
@@ -225,14 +237,14 @@ export function PortfolioChart({ series, initialCapital }: PortfolioChartProps) 
               x2={toX(activeIdx)}
               y2={padT + cH}
               stroke="currentColor"
-              strokeOpacity="0.25"
+              strokeOpacity="0.28"
               strokeWidth="1"
               strokeDasharray="2 2"
             />
             <circle
               cx={toX(activeIdx)}
               cy={toY(selectedVal)}
-              r="4"
+              r="4.5"
               fill="currentColor"
             />
           </g>

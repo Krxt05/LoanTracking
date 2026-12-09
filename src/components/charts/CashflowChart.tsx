@@ -1,5 +1,5 @@
 // ─────────────────────────────────────────────────────────────
-// components/charts/CashflowChart.tsx — กราฟแท่งเปรียบเทียบดอกคาดหวัง vs รับจริงรายวัน (Monochrome)
+// components/charts/CashflowChart.tsx — กราฟแท่งเปรียบเทียบดอกคาดหวัง vs รับจริงรายวัน
 // ─────────────────────────────────────────────────────────────
 import { useState } from 'react';
 import type { DailyCashflowPoint } from '../../lib/analytics';
@@ -39,14 +39,14 @@ export function CashflowChart({ points, loans, onSelectLoan }: CashflowChartProp
     <div>
       <div className="mb-4 flex items-start justify-between gap-2">
         <div>
-          <h3 className="text-sm font-semibold text-zinc-950 dark:text-zinc-50">
+          <h3 className="text-sm font-bold text-zinc-950 dark:text-zinc-50">
             กระแสเงินสดดอกเบี้ยรายวัน
           </h3>
           <p className="mt-0.5 text-xs text-zinc-500 dark:text-zinc-400">
             แตะวันที่เพื่อดูรายชื่อผู้กู้
           </p>
         </div>
-        <div className="flex items-center gap-3 text-xs text-zinc-500">
+        <div className="flex items-center gap-3 text-xs text-zinc-500 dark:text-zinc-400">
           <span className="flex items-center gap-1.5">
             <span className="h-2 w-2 rounded-full bg-zinc-300 dark:bg-zinc-700" />
             คาดหวัง
@@ -70,19 +70,19 @@ export function CashflowChart({ points, loans, onSelectLoan }: CashflowChartProp
               type="button"
               onClick={() => setSelectedDate(active ? null : p.fullDate)}
               className={cn(
-                'flex min-w-[32px] flex-1 flex-col items-center rounded-lg px-1 py-1.5 transition-colors',
+                'flex min-w-[38px] flex-1 flex-col items-center rounded-xl px-1 py-2 transition-colors',
                 active
-                  ? 'bg-zinc-100 dark:bg-zinc-800'
-                  : 'hover:bg-zinc-50 dark:hover:bg-zinc-900'
+                  ? 'bg-subtle ring-1 ring-inset ring-zinc-300 dark:ring-zinc-700'
+                  : 'hover:bg-subtle/60'
               )}
             >
               <div className="flex h-28 w-full items-end justify-center gap-0.5">
                 <div
-                  className="w-1.5 rounded-t-xs bg-zinc-200 dark:bg-zinc-700"
+                  className="w-2 rounded-t-xs bg-zinc-300 dark:bg-zinc-700"
                   style={{ height: `${Math.max(expPct, p.expectedInterest > 0 ? 6 : 2)}%` }}
                 />
                 <div
-                  className="w-1.5 rounded-t-xs bg-zinc-950 dark:bg-zinc-100"
+                  className="w-2 rounded-t-xs bg-zinc-950 dark:bg-zinc-100"
                   style={{ height: `${Math.max(recPct, p.receivedInterest > 0 ? 6 : 2)}%` }}
                 />
               </div>
@@ -90,7 +90,7 @@ export function CashflowChart({ points, loans, onSelectLoan }: CashflowChartProp
                 className={cn(
                   'num mt-2 text-xs',
                   active
-                    ? 'font-semibold text-zinc-950 dark:text-zinc-50'
+                    ? 'font-bold text-zinc-950 dark:text-zinc-50'
                     : 'text-zinc-400 dark:text-zinc-500'
                 )}
               >
@@ -102,13 +102,13 @@ export function CashflowChart({ points, loans, onSelectLoan }: CashflowChartProp
       </div>
 
       {selectedDate && (
-        <div className="mt-3 rounded-lg border border-zinc-200 bg-zinc-50/70 p-3 text-xs dark:border-zinc-800 dark:bg-[#1a1a1a]">
-          <div className="mb-2 flex items-center justify-between font-semibold text-zinc-900 dark:text-zinc-100">
+        <div className="mt-3 rounded-xl border border-hairline bg-canvas p-3.5 text-xs">
+          <div className="mb-2.5 flex items-center justify-between font-bold text-zinc-950 dark:text-zinc-100">
             <span>รายการวันที่ {selectedDate}</span>
             <button
               type="button"
               onClick={() => setSelectedDate(null)}
-              className="font-normal text-zinc-400 hover:text-zinc-700"
+              className="rounded-md px-2 py-1 font-medium text-zinc-500 hover:bg-subtle hover:text-zinc-900 dark:hover:text-zinc-100"
             >
               ปิด
             </button>
@@ -116,7 +116,7 @@ export function CashflowChart({ points, loans, onSelectLoan }: CashflowChartProp
 
           <div className="grid gap-3 sm:grid-cols-2">
             <div>
-              <div className="mb-1 text-zinc-500">รับดอกจริง ({paidOnSelected.length})</div>
+              <div className="mb-1 font-medium text-zinc-500">รับดอกจริง ({paidOnSelected.length})</div>
               {paidOnSelected.length === 0 ? (
                 <div className="text-zinc-400">—</div>
               ) : (
@@ -125,10 +125,10 @@ export function CashflowChart({ points, loans, onSelectLoan }: CashflowChartProp
                     key={`paid-${l.id}`}
                     type="button"
                     onClick={() => onSelectLoan(l)}
-                    className="flex w-full items-center justify-between py-1 text-left hover:underline"
+                    className="flex min-h-[34px] w-full items-center justify-between py-1 text-left hover:underline"
                   >
-                    <span className="truncate text-zinc-800 dark:text-zinc-200">{l.name}</span>
-                    <span className="num font-medium text-emerald-700 dark:text-emerald-400">
+                    <span className="truncate font-medium text-zinc-800 dark:text-zinc-200">{l.name}</span>
+                    <span className="num font-bold text-emerald-700 dark:text-emerald-400">
                       +{formatBaht(l.paidInterest)}
                     </span>
                   </button>
@@ -137,7 +137,7 @@ export function CashflowChart({ points, loans, onSelectLoan }: CashflowChartProp
             </div>
 
             <div>
-              <div className="mb-1 text-zinc-500">กำหนดครบ ({dueOnSelected.length})</div>
+              <div className="mb-1 font-medium text-zinc-500">กำหนดครบ ({dueOnSelected.length})</div>
               {dueOnSelected.length === 0 ? (
                 <div className="text-zinc-400">—</div>
               ) : (
@@ -146,10 +146,10 @@ export function CashflowChart({ points, loans, onSelectLoan }: CashflowChartProp
                     key={`due-${l.id}`}
                     type="button"
                     onClick={() => onSelectLoan(l)}
-                    className="flex w-full items-center justify-between py-1 text-left hover:underline"
+                    className="flex min-h-[34px] w-full items-center justify-between py-1 text-left hover:underline"
                   >
-                    <span className="truncate text-zinc-800 dark:text-zinc-200">{l.name}</span>
-                    <span className="num font-medium text-zinc-700 dark:text-zinc-300">
+                    <span className="truncate font-medium text-zinc-800 dark:text-zinc-200">{l.name}</span>
+                    <span className="num font-semibold text-zinc-700 dark:text-zinc-300">
                       {formatBaht(l.expectedInterest)}
                     </span>
                   </button>

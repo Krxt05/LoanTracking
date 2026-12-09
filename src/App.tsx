@@ -142,15 +142,24 @@ export default function App() {
     return (
       <div className="mx-auto min-h-dvh max-w-5xl px-4 py-8 md:px-8">
         <div className="h-4 w-28 animate-pulse rounded bg-zinc-200 dark:bg-zinc-800" />
-        <div className="mt-2 h-11 w-48 animate-pulse rounded bg-zinc-200 dark:bg-zinc-800" />
-        <div className="mt-6 grid grid-cols-3 gap-4 border-y border-zinc-200 py-4 dark:border-zinc-800">
-          <div className="h-14 animate-pulse rounded bg-zinc-200/70 dark:bg-zinc-800/70" />
-          <div className="h-14 animate-pulse rounded bg-zinc-200/70 dark:bg-zinc-800/70" />
-          <div className="h-14 animate-pulse rounded bg-zinc-200/70 dark:bg-zinc-800/70" />
+        <div className="mt-2.5 h-11 w-52 animate-pulse rounded-lg bg-zinc-200 dark:bg-zinc-800" />
+        <div className="mt-6 grid grid-cols-2 gap-px border-y border-hairline bg-hairline sm:grid-cols-4">
+          <div className="h-20 bg-canvas p-3">
+            <div className="h-full animate-pulse rounded bg-zinc-200/70 dark:bg-zinc-800/70" />
+          </div>
+          <div className="h-20 bg-canvas p-3">
+            <div className="h-full animate-pulse rounded bg-zinc-200/70 dark:bg-zinc-800/70" />
+          </div>
+          <div className="h-20 bg-canvas p-3">
+            <div className="h-full animate-pulse rounded bg-zinc-200/70 dark:bg-zinc-800/70" />
+          </div>
+          <div className="h-20 bg-canvas p-3">
+            <div className="h-full animate-pulse rounded bg-zinc-200/70 dark:bg-zinc-800/70" />
+          </div>
         </div>
         <div className="mt-8 space-y-3">
-          <div className="h-24 animate-pulse rounded-xl bg-white dark:bg-[#141414]" />
-          <div className="h-24 animate-pulse rounded-xl bg-white dark:bg-[#141414]" />
+          <div className="h-28 animate-pulse rounded-xl border border-hairline bg-surface" />
+          <div className="h-28 animate-pulse rounded-xl border border-hairline bg-surface" />
         </div>
       </div>
     );
@@ -160,19 +169,19 @@ export default function App() {
   if (error || !data) {
     return (
       <div className="flex min-h-dvh items-center justify-center p-6">
-        <div className="w-full max-w-sm rounded-xl border border-zinc-200 bg-white p-6 dark:border-zinc-800 dark:bg-[#141414]">
+        <div className="w-full max-w-sm rounded-2xl border border-hairline bg-surface p-6">
           <h1 className="text-base font-semibold text-zinc-950 dark:text-zinc-50">
             เชื่อมต่อข้อมูลไม่สำเร็จ
           </h1>
-          <p className="mt-1.5 text-xs leading-relaxed text-zinc-500 dark:text-zinc-400">
+          <p className="mt-1.5 text-sm leading-relaxed text-zinc-500 dark:text-zinc-400">
             ไม่สามารถดึงข้อมูลจาก Google Sheets ได้ในขณะนี้ กรุณาตรวจสอบอินเทอร์เน็ตแล้วลองใหม่อีกครั้ง
           </p>
           <button
             type="button"
             onClick={() => window.location.reload()}
-            className="mt-5 flex h-9 w-full items-center justify-center gap-2 rounded-lg bg-zinc-950 text-xs font-semibold text-white dark:bg-zinc-100 dark:text-zinc-950"
+            className="mt-5 flex h-11 w-full items-center justify-center gap-2 rounded-xl bg-zinc-950 text-sm font-semibold text-white hover:bg-zinc-800 dark:bg-zinc-100 dark:text-zinc-950 dark:hover:bg-zinc-200"
           >
-            <RefreshCw className="h-3.5 w-3.5" />
+            <RefreshCw className="h-4 w-4" />
             <span>ลองใหม่อีกครั้ง</span>
           </button>
         </div>

@@ -1,5 +1,5 @@
 // ─────────────────────────────────────────────────────────────
-// components/loans/LoanRowCard.tsx — แถวรายการสัญญาแบบ Ledger สะอาดตา (สำหรับมือถือ)
+// components/loans/LoanRowCard.tsx — แถวรายการสัญญาแบบ Ledger คมชัดบนมือถือ
 // ─────────────────────────────────────────────────────────────
 import { Send } from 'lucide-react';
 import type { LoanRecord } from '../../types/loan';
@@ -33,11 +33,11 @@ export function LoanRowCard({ loan, onSelect, onRemind }: LoanRowCardProps) {
           onSelect(loan);
         }
       }}
-      className="flex items-center justify-between gap-3 px-4 py-3.5 transition-colors hover:bg-zinc-50/80 dark:hover:bg-white/[0.02]"
+      className="flex min-h-[64px] items-center justify-between gap-3 px-4 py-3.5 transition-colors hover:bg-zinc-50/80 dark:hover:bg-white/[0.025]"
     >
       <div className="min-w-0">
         <div className="flex flex-wrap items-center gap-2">
-          <span className="truncate text-sm font-semibold text-zinc-950 dark:text-zinc-100">
+          <span className="truncate text-sm font-bold text-zinc-950 dark:text-zinc-100">
             {loan.name}
           </span>
           <LoanStatusBadge loan={loan} />
@@ -71,10 +71,10 @@ export function LoanRowCard({ loan, onSelect, onRemind }: LoanRowCardProps) {
         <div className="text-right">
           <div
             className={cn(
-              'num text-sm font-semibold',
+              'num text-base font-bold tracking-tight',
               loan.isScam
                 ? 'text-red-600 dark:text-red-400'
-                : 'text-zinc-950 dark:text-zinc-100'
+                : 'text-zinc-950 dark:text-zinc-50'
             )}
           >
             {formatBaht(displayAmount)}
@@ -82,7 +82,7 @@ export function LoanRowCard({ loan, onSelect, onRemind }: LoanRowCardProps) {
           {!loan.isWithdrawn && !loan.isScam && (
             <div className="num mt-0.5 text-xs text-zinc-500 dark:text-zinc-400">
               ต้น {formatBaht(loan.principal)} ·{' '}
-              <span className="text-emerald-700 dark:text-emerald-400">
+              <span className="font-semibold text-emerald-700 dark:text-emerald-400">
                 +{formatBaht(loan.expectedInterest)}
               </span>
             </div>
@@ -97,9 +97,9 @@ export function LoanRowCard({ loan, onSelect, onRemind }: LoanRowCardProps) {
               onRemind(loan);
             }}
             aria-label={`ส่งข้อความทวง ${loan.name}`}
-            className="flex h-8 w-8 items-center justify-center rounded-lg border border-zinc-200 text-zinc-500 hover:bg-zinc-100 hover:text-zinc-900 dark:border-zinc-800 dark:text-zinc-400 dark:hover:bg-zinc-800"
+            className="flex h-10 w-10 items-center justify-center rounded-xl border border-hairline bg-surface text-zinc-600 hover:bg-subtle hover:text-zinc-950 dark:text-zinc-300 dark:hover:text-white"
           >
-            <Send className="h-3.5 w-3.5 stroke-[1.75]" />
+            <Send className="h-4 w-4 stroke-[1.8]" />
           </button>
         )}
       </div>

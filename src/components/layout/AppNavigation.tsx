@@ -1,5 +1,5 @@
 // ─────────────────────────────────────────────────────────────
-// components/layout/AppNavigation.tsx — โครงนำทางสไตล์ Mercury / Linear (สะอาด เรียบ คม)
+// components/layout/AppNavigation.tsx — โครงนำทาง Editorial Monochrome (ปุ่มนิ้วเดียวบน iPhone + Sidebar บนจอใหญ่)
 // ─────────────────────────────────────────────────────────────
 import {
   ArrowDownToLine,
@@ -70,17 +70,23 @@ export function TopHeader({
   });
 
   return (
-    <header className="pt-safe sticky top-0 z-30 border-b border-zinc-200/80 bg-[#fafafa]/85 backdrop-blur-md dark:border-zinc-800/80 dark:bg-[#0a0a0a]/85">
+    <header className="pt-safe sticky top-0 z-30 border-b border-hairline bg-canvas/90 backdrop-blur-md">
       <div className="mx-auto flex h-14 max-w-6xl items-center justify-between px-4 md:px-8">
         {/* Left: Mobile Brand / Desktop Page Title */}
-        <div className="flex items-center gap-3">
-          <div className="flex items-center gap-2 md:hidden">
-            <span className="flex h-6 w-6 items-center justify-center rounded-md bg-zinc-950 text-xs font-semibold text-white dark:bg-zinc-100 dark:text-zinc-950">
+        <div className="flex min-w-0 items-center gap-3">
+          <div className="flex items-center gap-2.5 md:hidden">
+            <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-zinc-950 text-xs font-bold text-white dark:bg-zinc-100 dark:text-zinc-950">
               P
             </span>
-            <span className="text-sm font-semibold tracking-tight text-zinc-950 dark:text-zinc-50">
+            <span className="truncate text-sm font-bold tracking-tight text-zinc-950 dark:text-zinc-50">
               Pocket Bank
             </span>
+            {isSyncing && (
+              <span
+                className="h-1.5 w-1.5 shrink-0 animate-pulse rounded-full bg-amber-500"
+                aria-label="กำลังซิงค์ข้อมูล"
+              />
+            )}
           </div>
 
           <div className="hidden md:block">
@@ -95,10 +101,10 @@ export function TopHeader({
           </span>
         </div>
 
-        {/* Right: Quick Controls */}
-        <div className="flex items-center gap-1.5">
+        {/* Right: Quick Controls (40px touch targets on mobile) */}
+        <div className="flex shrink-0 items-center gap-1.5">
           {lastSynced && (
-            <span className="num mr-1 hidden text-xs text-zinc-400 sm:inline">
+            <span className="num mr-1.5 hidden text-xs text-zinc-500 sm:inline dark:text-zinc-400">
               {isSyncing
                 ? 'กำลังซิงค์…'
                 : `ซิงค์ ${lastSynced.toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit' })}`}
@@ -109,12 +115,12 @@ export function TopHeader({
             type="button"
             onClick={onToggleTheme}
             aria-label="สลับโหมดสว่าง/มืด"
-            className="flex h-8 w-8 items-center justify-center rounded-lg text-zinc-500 hover:bg-zinc-200/60 hover:text-zinc-900 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-zinc-100"
+            className="flex h-10 w-10 items-center justify-center rounded-xl text-zinc-600 hover:bg-zinc-200/60 hover:text-zinc-950 md:h-9 md:w-9 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-zinc-100"
           >
             {isDark ? (
-              <Sun className="h-4 w-4 stroke-[1.75]" />
+              <Sun className="h-[18px] w-[18px] stroke-[1.8]" />
             ) : (
-              <Moon className="h-4 w-4 stroke-[1.75]" />
+              <Moon className="h-[18px] w-[18px] stroke-[1.8]" />
             )}
           </button>
 
@@ -123,26 +129,26 @@ export function TopHeader({
             onClick={onRefresh}
             disabled={isSyncing}
             aria-label="รีเฟรชข้อมูล"
-            className="flex h-8 w-8 items-center justify-center rounded-lg text-zinc-500 hover:bg-zinc-200/60 hover:text-zinc-900 disabled:opacity-40 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-zinc-100"
+            className="flex h-10 w-10 items-center justify-center rounded-xl text-zinc-600 hover:bg-zinc-200/60 hover:text-zinc-950 disabled:opacity-40 md:h-9 md:w-9 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-zinc-100"
           >
-            <RefreshCw className={cn('h-4 w-4 stroke-[1.75]', isSyncing && 'animate-spin')} />
+            <RefreshCw className={cn('h-[18px] w-[18px] stroke-[1.8]', isSyncing && 'animate-spin')} />
           </button>
 
           <button
             type="button"
             onClick={onWithdraw}
-            className="flex h-8 items-center gap-1.5 rounded-lg border border-zinc-200 bg-white px-2.5 text-xs font-medium text-zinc-700 hover:bg-zinc-50 dark:border-zinc-800 dark:bg-[#141414] dark:text-zinc-300 dark:hover:bg-zinc-800"
+            className="flex h-10 items-center gap-1.5 rounded-xl border border-hairline bg-surface px-3 text-xs font-semibold text-zinc-800 hover:bg-zinc-50 md:h-9 dark:text-zinc-200 dark:hover:bg-zinc-800/80"
           >
-            <ArrowDownToLine className="h-3.5 w-3.5 stroke-[1.75]" />
+            <ArrowDownToLine className="h-3.5 w-3.5 stroke-[1.9]" />
             <span>เบิกออก</span>
           </button>
 
           <button
             type="button"
             onClick={onNewLoan}
-            className="hidden h-8 items-center gap-1.5 rounded-lg bg-zinc-950 px-3 text-xs font-semibold text-white hover:bg-zinc-800 md:flex dark:bg-zinc-100 dark:text-zinc-950 dark:hover:bg-zinc-200"
+            className="hidden h-9 items-center gap-1.5 rounded-xl bg-zinc-950 px-3.5 text-xs font-semibold text-white hover:bg-zinc-800 md:flex dark:bg-zinc-100 dark:text-zinc-950 dark:hover:bg-zinc-200"
           >
-            <Plus className="h-3.5 w-3.5 stroke-[2]" />
+            <Plus className="h-3.5 w-3.5 stroke-[2.2]" />
             <span>ปล่อยกู้</span>
           </button>
         </div>
@@ -163,13 +169,13 @@ export function DesktopSidebar({
   'activeTab' | 'onSelectTab' | 'onNewLoan' | 'isSyncing' | 'urgentCount' | 'activeCount'
 >) {
   return (
-    <aside className="sticky top-0 hidden h-dvh w-56 shrink-0 flex-col border-r border-zinc-200/80 bg-[#fafafa] p-4 md:flex dark:border-zinc-800/80 dark:bg-[#0a0a0a]">
+    <aside className="sticky top-0 hidden h-dvh w-60 shrink-0 flex-col border-r border-hairline bg-canvas p-4 md:flex">
       {/* Brand */}
       <div className="mb-6 flex items-center gap-2.5 px-2 pt-1">
-        <span className="flex h-6 w-6 items-center justify-center rounded-md bg-zinc-950 text-xs font-semibold text-white dark:bg-zinc-100 dark:text-zinc-950">
+        <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-zinc-950 text-xs font-bold text-white dark:bg-zinc-100 dark:text-zinc-950">
           P
         </span>
-        <span className="text-sm font-semibold tracking-tight text-zinc-950 dark:text-zinc-50">
+        <span className="text-sm font-bold tracking-tight text-zinc-950 dark:text-zinc-50">
           Pocket Bank
         </span>
       </div>
@@ -178,14 +184,14 @@ export function DesktopSidebar({
       <button
         type="button"
         onClick={onNewLoan}
-        className="mb-5 flex h-9 w-full items-center justify-center gap-1.5 rounded-lg bg-zinc-950 text-xs font-semibold text-white hover:bg-zinc-800 dark:bg-zinc-100 dark:text-zinc-950 dark:hover:bg-zinc-200"
+        className="mb-5 flex h-10 w-full items-center justify-center gap-1.5 rounded-xl bg-zinc-950 text-xs font-semibold text-white hover:bg-zinc-800 dark:bg-zinc-100 dark:text-zinc-950 dark:hover:bg-zinc-200"
       >
-        <Plus className="h-3.5 w-3.5 stroke-[2]" />
+        <Plus className="h-4 w-4 stroke-[2.2]" />
         <span>ปล่อยกู้รายการใหม่</span>
       </button>
 
       {/* Navigation */}
-      <nav className="flex flex-1 flex-col gap-0.5">
+      <nav className="flex flex-1 flex-col gap-1">
         {NAV_ITEMS.map(({ id, label, icon: Icon }) => {
           const active = activeTab === id;
           const badge = id === 'today' ? urgentCount : id === 'loans' ? activeCount : 0;
@@ -195,20 +201,20 @@ export function DesktopSidebar({
               type="button"
               onClick={() => onSelectTab(id)}
               className={cn(
-                'flex h-9 items-center gap-2.5 rounded-lg px-2.5 text-sm transition-colors',
+                'flex h-10 items-center gap-2.5 rounded-xl px-3 text-sm transition-colors',
                 active
-                  ? 'bg-zinc-200/70 font-semibold text-zinc-950 dark:bg-zinc-800/90 dark:text-zinc-50'
+                  ? 'bg-zinc-200/75 font-semibold text-zinc-950 dark:bg-zinc-800/90 dark:text-zinc-50'
                   : 'font-medium text-zinc-500 hover:bg-zinc-200/40 hover:text-zinc-900 dark:text-zinc-400 dark:hover:bg-zinc-900 dark:hover:text-zinc-200'
               )}
             >
-              <Icon className="h-4 w-4 stroke-[1.75]" />
+              <Icon className="h-4 w-4 stroke-[1.8]" />
               <span className="flex-1 text-left">{label}</span>
               {badge > 0 && (
                 <span
                   className={cn(
-                    'num text-xs font-medium',
+                    'num rounded-md px-1.5 py-0.5 text-xs font-semibold',
                     id === 'today'
-                      ? 'text-red-600 dark:text-red-400'
+                      ? 'bg-red-500/12 text-red-600 dark:bg-red-500/18 dark:text-red-400'
                       : 'text-zinc-400 dark:text-zinc-500'
                   )}
                 >
@@ -245,34 +251,36 @@ export function MobileBottomNav({
 
   const renderTab = ({ id, label, icon: Icon }: (typeof NAV_ITEMS)[number]) => {
     const active = activeTab === id;
-    const showDot = id === 'today' && urgentCount > 0;
+    const showBadge = id === 'today' && urgentCount > 0;
     return (
       <button
         key={id}
         type="button"
         onClick={() => onSelectTab(id)}
         aria-current={active ? 'page' : undefined}
-        className="relative flex flex-1 flex-col items-center justify-center gap-1 py-1"
+        className="relative flex min-h-[50px] flex-1 flex-col items-center justify-center gap-1 py-1.5"
       >
         <div className="relative">
           <Icon
             className={cn(
               'h-5 w-5 transition-colors',
               active
-                ? 'stroke-[2] text-zinc-950 dark:text-zinc-50'
-                : 'stroke-[1.6] text-zinc-400 dark:text-zinc-500'
+                ? 'stroke-[2.1] text-zinc-950 dark:text-zinc-50'
+                : 'stroke-[1.7] text-zinc-400 dark:text-zinc-500'
             )}
           />
-          {showDot && (
-            <span className="absolute -top-0.5 -right-1.5 h-2 w-2 rounded-full bg-red-500 ring-2 ring-white dark:ring-[#111111]" />
+          {showBadge && (
+            <span className="num absolute -top-1.5 -right-3 flex h-4 min-w-4 items-center justify-center rounded-full bg-red-600 px-1 text-[10px] leading-none font-bold text-white ring-2 ring-surface">
+              {urgentCount > 9 ? '9+' : urgentCount}
+            </span>
           )}
         </div>
         <span
           className={cn(
-            'text-xs',
+            'text-[11px] leading-tight',
             active
               ? 'font-semibold text-zinc-950 dark:text-zinc-50'
-              : 'font-medium text-zinc-400 dark:text-zinc-500'
+              : 'font-medium text-zinc-500 dark:text-zinc-400'
           )}
         >
           {label}
@@ -282,19 +290,19 @@ export function MobileBottomNav({
   };
 
   return (
-    <nav className="pb-safe fixed inset-x-0 bottom-0 z-40 border-t border-zinc-200/80 bg-white/90 backdrop-blur-lg md:hidden dark:border-zinc-800/80 dark:bg-[#111111]/90">
-      <div className="mx-auto flex max-w-md items-center justify-between px-3 pt-2">
+    <nav className="pb-safe fixed inset-x-0 bottom-0 z-40 border-t border-hairline bg-surface/95 backdrop-blur-xl md:hidden">
+      <div className="mx-auto flex max-w-md items-center justify-between px-2.5 pt-1.5">
         {leftItems.map(renderTab)}
 
-        {/* ปุ่มกลาง + แบบเรียบหรู ไม่ยื่นลอย ไม่เรืองแสงนีออน */}
-        <div className="flex flex-1 justify-center">
+        {/* ปุ่มกลาง + ขนาด 44x56px กดนิ้วโป้งเดียวแม่นยำ โทน Monochrome คมชัด */}
+        <div className="flex flex-1 justify-center px-1">
           <button
             type="button"
             onClick={onNewLoan}
             aria-label="ปล่อยกู้รายการใหม่"
-            className="flex h-9 w-12 items-center justify-center rounded-lg bg-zinc-950 text-white dark:bg-zinc-100 dark:text-zinc-950"
+            className="flex h-11 w-14 items-center justify-center rounded-xl bg-zinc-950 text-white shadow-xs hover:bg-zinc-800 dark:bg-zinc-100 dark:text-zinc-950 dark:hover:bg-zinc-200"
           >
-            <Plus className="h-4 w-4 stroke-[2.2]" />
+            <Plus className="h-5 w-5 stroke-[2.4]" />
           </button>
         </div>
 

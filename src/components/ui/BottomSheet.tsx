@@ -50,26 +50,26 @@ export function BottomSheet({
       aria-label={title}
     >
       <div
-        className="animate-backdrop fixed inset-0 bg-black/50 backdrop-blur-[2px]"
+        className="animate-backdrop fixed inset-0 bg-black/55 backdrop-blur-[2px]"
         onClick={onClose}
       />
 
       <div
         className={cn(
-          'animate-sheet relative z-10 flex max-h-[90dvh] w-full flex-col overflow-hidden rounded-t-2xl border border-zinc-200 bg-white shadow-2xl md:rounded-2xl dark:border-zinc-800 dark:bg-[#141414]',
+          'animate-sheet relative z-10 flex max-h-[92dvh] w-full flex-col overflow-hidden rounded-t-2xl border border-hairline bg-surface shadow-2xl md:rounded-2xl',
           maxWidthClass
         )}
         onClick={(e) => e.stopPropagation()}
       >
         {/* Drag handle สำหรับมือถือ */}
         <div className="flex justify-center pt-2.5 pb-1 md:hidden">
-          <div className="h-1 w-9 rounded-full bg-zinc-300 dark:bg-zinc-700" />
+          <div className="h-1 w-10 rounded-full bg-zinc-300 dark:bg-zinc-700" />
         </div>
 
         {/* Header */}
-        <div className="flex items-start justify-between gap-3 border-b border-zinc-200/80 px-5 pt-2.5 pb-3.5 md:pt-4 dark:border-zinc-800">
+        <div className="flex items-center justify-between gap-3 border-b border-hairline px-5 pt-2.5 pb-3.5 md:pt-4">
           <div className="min-w-0">
-            <h2 className="truncate text-base font-semibold text-zinc-950 dark:text-zinc-50">
+            <h2 className="truncate text-base font-bold text-zinc-950 dark:text-zinc-50">
               {title}
             </h2>
             {subtitle && (
@@ -85,9 +85,9 @@ export function BottomSheet({
               type="button"
               onClick={onClose}
               aria-label="ปิดหน้าต่าง"
-              className="flex h-8 w-8 items-center justify-center rounded-lg text-zinc-500 hover:bg-zinc-100 hover:text-zinc-900 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-zinc-100"
+              className="flex h-10 w-10 items-center justify-center rounded-xl text-zinc-500 hover:bg-subtle hover:text-zinc-950 dark:text-zinc-400 dark:hover:text-zinc-100"
             >
-              <X className="h-4 w-4 stroke-[1.75]" />
+              <X className="h-5 w-5 stroke-[1.8]" />
             </button>
           </div>
         </div>
@@ -99,7 +99,7 @@ export function BottomSheet({
 
         {/* Footer */}
         {footer && (
-          <div className="pb-safe border-t border-zinc-200/80 bg-zinc-50/70 px-5 pt-3.5 dark:border-zinc-800 dark:bg-[#111111]">
+          <div className="pb-safe border-t border-hairline bg-canvas/85 px-5 pt-3.5">
             {footer}
           </div>
         )}

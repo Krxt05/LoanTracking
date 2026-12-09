@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&family=IBM+Plex+Sans+Thai:wght@400;500;600;700&family=Geist+Mono:wght@400;500;600&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=IBM+Plex+Sans+Thai:wght@400;500;600;700&family=Geist+Mono:wght@400;500;600;700&display=swap');
 @import "tailwindcss";
 
 @custom-variant dark (&:where(.dark, .dark *));
@@ -8,45 +8,40 @@
   --font-mono: "Geist Mono", "IBM Plex Sans Thai", ui-monospace, SFMono-Regular, monospace;
 }
 
-/* ── Bespoke Botanical Private-Banking Palette ── */
-:root {
-  --bg-canvas: #f5f4ef;
-  --bg-surface: #ffffff;
-  --bg-subtle: #eeece5;
-  --ink-primary: #141816;
-  --ink-secondary: #4a524d;
-  --ink-muted: #737b76;
-  --line-border: #e4e1d8;
+@theme inline {
+  --color-canvas: var(--bg-canvas);
+  --color-surface: var(--bg-surface);
+  --color-subtle: var(--bg-subtle);
+  --color-elevated: var(--bg-elevated);
+  --color-hairline: var(--line-border);
+}
 
-  /* Curated Accents */
-  --brand-forest: #134e3a;
-  --brand-forest-hover: #0e3d2d;
-  --brand-jade: #15805c;
-  --brand-lime: #9fe870;
-  --brand-gold: #c88719;
-  --brand-indigo: #4642b3;
-  --brand-coral: #c93b2b;
+/* ── Editorial Monochrome & Precision Fintech Tokens ── */
+:root {
+  --bg-canvas: #fafafa;
+  --bg-surface: #ffffff;
+  --bg-subtle: #f4f4f5;
+  --bg-elevated: #ffffff;
+  --ink-primary: #09090b;
+  --ink-secondary: #52525b;
+  --ink-muted: #71717a;
+  --line-border: #e4e4e7;
+  --focus-ring: #18181b;
 
   --ease-out-expo: cubic-bezier(0.22, 1, 0.36, 1);
   color-scheme: light;
 }
 
 html.dark {
-  --bg-canvas: #0c100f;
-  --bg-surface: #141a18;
-  --bg-subtle: #1c2421;
-  --ink-primary: #f3f2ed;
-  --ink-secondary: #a5afa9;
-  --ink-muted: #6f7a74;
-  --line-border: #242e2a;
-
-  --brand-forest: #249e73;
-  --brand-forest-hover: #2eb585;
-  --brand-jade: #3dd69f;
-  --brand-lime: #9fe870;
-  --brand-gold: #efb448;
-  --brand-indigo: #9490f8;
-  --brand-coral: #f27263;
+  --bg-canvas: #09090b;
+  --bg-surface: #121215;
+  --bg-subtle: #1c1c21;
+  --bg-elevated: #18181d;
+  --ink-primary: #fafafa;
+  --ink-secondary: #a1a1aa;
+  --ink-muted: #71717a;
+  --line-border: #27272a;
+  --focus-ring: #e4e4e7;
 
   color-scheme: dark;
 }
@@ -72,12 +67,15 @@ p {
   text-wrap: pretty;
 }
 
+/* ตัวเลขการเงิน Tabular เรียงหลักตรงกันทุกหน้า */
 .num {
   font-family: var(--font-mono);
   font-variant-numeric: tabular-nums;
+  font-feature-settings: "tnum" 1;
   letter-spacing: -0.02em;
 }
 
+/* ป้องกัน iOS Safari / PWA ซูมหน้าจออัตโนมัติเมื่อแตะช่องกรอก */
 input,
 select,
 textarea {
@@ -97,15 +95,15 @@ label {
 button:not(:disabled) {
   cursor: pointer;
   transition:
-    transform 220ms var(--ease-out-expo),
-    opacity 220ms var(--ease-out-expo),
-    background-color 200ms var(--ease-out-expo),
-    border-color 200ms var(--ease-out-expo),
-    color 200ms var(--ease-out-expo);
+    transform 180ms var(--ease-out-expo),
+    opacity 180ms var(--ease-out-expo),
+    background-color 180ms var(--ease-out-expo),
+    border-color 180ms var(--ease-out-expo),
+    color 180ms var(--ease-out-expo);
 }
 
 button:not(:disabled):active {
-  transform: scale(0.985);
+  transform: scale(0.98);
 }
 
 button:focus-visible,
@@ -113,36 +111,21 @@ input:focus-visible,
 select:focus-visible,
 textarea:focus-visible,
 [role="button"]:focus-visible {
-  outline: 2px solid var(--brand-jade);
+  outline: 2px solid var(--focus-ring);
   outline-offset: 2px;
 }
 
-/* Signature Private-Bank Vault Surface */
-.vault-card {
-  background-color: #112a21;
-  background-image:
-    radial-gradient(120% 100% at 100% 0%, rgba(159, 232, 112, 0.14) 0%, rgba(17, 42, 33, 0) 58%),
-    radial-gradient(90% 90% at 0% 100%, rgba(232, 184, 75, 0.10) 0%, rgba(17, 42, 33, 0) 55%);
-  color: #f6f5f0;
-}
-
-html.dark .vault-card {
-  background-color: #132e24;
-  background-image:
-    radial-gradient(120% 100% at 100% 0%, rgba(159, 232, 112, 0.17) 0%, rgba(19, 46, 36, 0) 60%),
-    radial-gradient(90% 90% at 0% 100%, rgba(232, 184, 75, 0.12) 0%, rgba(19, 46, 36, 0) 55%);
-}
-
+/* Safe area สำหรับ iPhone PWA (Dynamic Island & Home Indicator) */
 .pt-safe {
   padding-top: max(0.75rem, env(safe-area-inset-top, 0px));
 }
 
 .pb-safe {
-  padding-bottom: max(0.75rem, env(safe-area-inset-bottom, 0px));
+  padding-bottom: max(0.875rem, env(safe-area-inset-bottom, 0px));
 }
 
 .pb-nav-safe {
-  padding-bottom: calc(4.75rem + env(safe-area-inset-bottom, 0px));
+  padding-bottom: calc(5.75rem + env(safe-area-inset-bottom, 0px));
 }
 
 .no-scrollbar {
@@ -156,11 +139,22 @@ html.dark .vault-card {
 @keyframes sheetSlideUp {
   from {
     opacity: 0;
-    transform: translateY(24px);
+    transform: translateY(28px);
   }
   to {
     opacity: 1;
     transform: translateY(0);
+  }
+}
+
+@keyframes dialogPop {
+  from {
+    opacity: 0;
+    transform: scale(0.97) translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) translateY(0);
   }
 }
 
@@ -174,11 +168,17 @@ html.dark .vault-card {
 }
 
 .animate-sheet {
-  animation: sheetSlideUp 280ms var(--ease-out-expo) both;
+  animation: sheetSlideUp 260ms var(--ease-out-expo) both;
+}
+
+@media (min-width: 768px) {
+  .animate-sheet {
+    animation: dialogPop 200ms var(--ease-out-expo) both;
+  }
 }
 
 .animate-backdrop {
-  animation: fadeInBackdrop 220ms var(--ease-out-expo) both;
+  animation: fadeInBackdrop 200ms var(--ease-out-expo) both;
 }
 
 @media (prefers-reduced-motion: reduce) {
