@@ -43,9 +43,10 @@ export function applyOptimisticSettle(
     actionDate: Date;
     penalty: number;
     renewFromDate?: Date;
+    renewedId?: string;
   }
 ): LoanRecord[] {
-  const { loanId, action, actionDate, penalty, renewFromDate } = params;
+  const { loanId, action, actionDate, penalty, renewFromDate, renewedId } = params;
   const nextLoans = [...prevLoans];
   const idx = nextLoans.findIndex((item) => item.id === loanId);
   if (idx === -1) return prevLoans;
@@ -80,7 +81,7 @@ export function applyOptimisticSettle(
 
     nextLoans.push(
       createOptimisticLoan({
-        id: 'R' + Date.now().toString().slice(-6),
+        id: renewedId || 'R' + Date.now().toString().slice(-6),
         name: target.name,
         principal: target.principal,
         borrowDate: formatToSheetDate(startD),

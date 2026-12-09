@@ -1,5 +1,5 @@
 // ─────────────────────────────────────────────────────────────
-// services/pushService.ts — จัดการ Service Worker และ Web Push Notification
+// services/pushService.ts — จัดการ Service Worker (Offline Cache + Update) และ Web Push Notification
 // ─────────────────────────────────────────────────────────────
 
 const VAPID_PUBLIC_KEY =
@@ -35,14 +35,101 @@ export function isStandalonePwa(): boolean {
   );
 }
 
-export async function registerServiceWorker(): Promise<ServiceWorkerRegistration | null> {
-  if (!('serviceWorker' in navigator)) return null;
-  try {
-    return await navigator.serviceWorker.register('/sw.js', { scope: '/' });
-  } catch (err) {
-    console.error('Service Worker registration failed:', err);
-    return null;
+let swRegistrationPromise: Promise<ServiceWorkerRegistration | null> | null = null;
+let waitingWorkerRef: ServiceWorker | null = null;
+let reloadingForSw = false;
+const updateListeners = new Set<() => void>();
+
+function notifyUpdateAvailable(worker: ServiceWorker) {
+  waitingWorkerRef = worker;
+  for (const listener of updateListeners) {
+    listener();
   }
+}
+
+export function onServiceWorkerUpdateAvailable(callback: () => void): () => void {
+  updateListeners.add(callback);
+  if (waitingWorkerRef) {
+    callback();
+  }
+  return () => {
+    updateListeners.delete(callback);
+  };
+}
+
+/** สั่งเปิดใช้งาน Service Worker เวอร์ชันใหม่ที่รออยู่แล้วรีโหลดหน้าแอปอย่างสะอาด */
+export function applyServiceWorkerUpdate(): void {
+  if (!('serviceWorker' in navigator)) return;
+
+  if (!waitingWorkerRef) {
+    window.location.reload();
+    return;
+  }
+
+  navigator.serviceWorker.addEventListener(
+    'controllerchange',
+    () => {
+      if (reloadingForSw) return;
+      reloadingForSw = true;
+      window.location.reload();
+    },
+    { once: true }
+  );
+
+  waitingWorkerRef.postMessage({ type: 'SKIP_WAITING' });
+}
+
+export async function registerServiceWorker(): Promise<ServiceWorkerRegistration | null> {
+  if (typeof window === 'undefined' || !('serviceWorker' in navigator)) return null;
+  if (swRegistrationPromise) return swRegistrationPromise;
+
+  swRegistrationPromise = (async () => {
+    try {
+      // updateViaCache: 'none' บังคับให้ iOS Safari เช็คไฟล์ /sw.js จากเซิร์ฟเวอร์ตรงเสมอ ไม่ติด HTTP cache เก่า
+      const reg = await navigator.serviceWorker.register('/sw.js', {
+        scope: '/',
+        updateViaCache: 'none',
+      });
+
+      if (reg.waiting && navigator.serviceWorker.controller) {
+        notifyUpdateAvailable(reg.waiting);
+      }
+
+      reg.addEventListener('updatefound', () => {
+        const installing = reg.installing;
+        if (!installing) return;
+        installing.addEventListener('statechange', () => {
+          if (
+            installing.state === 'installed' &&
+            navigator.serviceWorker.controller
+          ) {
+            notifyUpdateAvailable(installing);
+          }
+        });
+      });
+
+      // เช็คอัปเดตเวอร์ชันใหม่เมื่อสลับแอปกลับมาจาก Messenger (จำกัดความถี่ทุก 5 นาที)
+      let lastCheckMs = Date.now();
+      document.addEventListener('visibilitychange', () => {
+        if (
+          document.visibilityState === 'visible' &&
+          navigator.onLine &&
+          Date.now() - lastCheckMs > 300_000
+        ) {
+          lastCheckMs = Date.now();
+          reg.update().catch(() => {});
+        }
+      });
+
+      return reg;
+    } catch (err) {
+      console.error('Service Worker registration failed:', err);
+      swRegistrationPromise = null;
+      return null;
+    }
+  })();
+
+  return swRegistrationPromise;
 }
 
 export function getNotificationPermission(): NotificationPermission {

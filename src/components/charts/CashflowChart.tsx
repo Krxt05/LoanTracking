@@ -1,7 +1,7 @@
 // ─────────────────────────────────────────────────────────────
-// components/charts/CashflowChart.tsx — กราฟแท่งเปรียบเทียบดอกคาดหวัง vs รับจริงรายวัน
+// components/charts/CashflowChart.tsx — กราฟแท่งเปรียบเทียบดอกคาดหวัง vs รับจริงรายวัน (Memoized)
 // ─────────────────────────────────────────────────────────────
-import { useState } from 'react';
+import { memo, useMemo, useState } from 'react';
 import type { DailyCashflowPoint } from '../../lib/analytics';
 import type { LoanRecord } from '../../types/loan';
 import { cn, formatBaht } from '../../lib/format';
@@ -12,8 +12,36 @@ interface CashflowChartProps {
   onSelectLoan: (loan: LoanRecord) => void;
 }
 
-export function CashflowChart({ points, loans, onSelectLoan }: CashflowChartProps) {
+export const CashflowChart = memo(function CashflowChart({
+  points,
+  loans,
+  onSelectLoan,
+}: CashflowChartProps) {
   const [selectedDate, setSelectedDate] = useState<string | null>(null);
+
+  const maxVal = useMemo(
+    () =>
+      points.length === 0
+        ? 1
+        : Math.max(1, ...points.map((p) => Math.max(p.expectedInterest, p.receivedInterest))),
+    [points]
+  );
+
+  const dueOnSelected = useMemo(
+    () =>
+      selectedDate
+        ? loans.filter((l) => !l.isWithdrawn && l.dueDate === selectedDate)
+        : [],
+    [loans, selectedDate]
+  );
+
+  const paidOnSelected = useMemo(
+    () =>
+      selectedDate
+        ? loans.filter((l) => (l.isPaid || l.isRenewed) && l.actualDate === selectedDate)
+        : [],
+    [loans, selectedDate]
+  );
 
   if (points.length === 0) {
     return (
@@ -22,18 +50,6 @@ export function CashflowChart({ points, loans, onSelectLoan }: CashflowChartProp
       </div>
     );
   }
-
-  const maxVal = Math.max(
-    1,
-    ...points.map((p) => Math.max(p.expectedInterest, p.receivedInterest))
-  );
-
-  const dueOnSelected = selectedDate
-    ? loans.filter((l) => !l.isWithdrawn && l.dueDate === selectedDate)
-    : [];
-  const paidOnSelected = selectedDate
-    ? loans.filter((l) => (l.isPaid || l.isRenewed) && l.actualDate === selectedDate)
-    : [];
 
   return (
     <div>
@@ -161,4 +177,4 @@ export function CashflowChart({ points, loans, onSelectLoan }: CashflowChartProp
       )}
     </div>
   );
-}
+});

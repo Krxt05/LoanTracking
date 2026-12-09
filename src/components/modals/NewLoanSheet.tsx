@@ -1,7 +1,7 @@
 // ─────────────────────────────────────────────────────────────
 // components/modals/NewLoanSheet.tsx — ฟอร์มปล่อยกู้ใหม่ (เรียบ คม ปุ่มใหญ่กดนิ้วเดียว)
 // ─────────────────────────────────────────────────────────────
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { ChevronDown } from 'lucide-react';
 import type { CustomerSummary } from '../../types/loan';
 import {
@@ -46,9 +46,15 @@ export function NewLoanSheet({ open, prefill, customers, availableCash, isSubmit
   const [borrowDate, setBorrowDate] = useState<Date>(() => startOfDay(new Date()));
   const [note, setNote] = useState('');
   const [showCustomTerm, setShowCustomTerm] = useState(false);
+  const [localBusy, setLocalBusy] = useState(false);
+  const submitLockRef = useRef(false);
 
   useEffect(() => {
-    if (!open) return;
+    if (!open) {
+      submitLockRef.current = false;
+      setLocalBusy(false);
+      return;
+    }
     const initDays = prefill?.daysBorrowed || 7;
     setName(prefill?.name || '');
     setPrincipalStr(String(prefill?.principal || 1000));
@@ -98,21 +104,29 @@ export function NewLoanSheet({ open, prefill, customers, availableCash, isSubmit
     setInterestRate(getStandardRateForDays(safeDays));
   };
 
-  const canSubmit = name.trim().length > 0 && principal > 0 && !isSubmitting;
+  const busy = isSubmitting || localBusy;
+  const canSubmit = name.trim().length > 0 && principal > 0 && !busy;
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!canSubmit) return;
-    const ok = await onCreate({
-      name: name.trim(),
-      principal,
-      borrowDate,
-      dueDate,
-      daysBorrowed,
-      interestRate,
-      note: note.trim() || undefined,
-    });
-    if (ok) onClose();
+    if (!canSubmit || submitLockRef.current) return;
+    submitLockRef.current = true;
+    setLocalBusy(true);
+    try {
+      const ok = await onCreate({
+        name: name.trim(),
+        principal,
+        borrowDate,
+        dueDate,
+        daysBorrowed,
+        interestRate,
+        note: note.trim() || undefined,
+      });
+      if (ok) onClose();
+    } finally {
+      submitLockRef.current = false;
+      setLocalBusy(false);
+    }
   };
 
   return (
@@ -128,7 +142,7 @@ export function NewLoanSheet({ open, prefill, customers, availableCash, isSubmit
           onClick={handleSubmit}
           className="flex h-12 w-full items-center justify-center rounded-xl bg-zinc-950 text-sm font-bold text-white hover:bg-zinc-800 disabled:opacity-40 dark:bg-zinc-100 dark:text-zinc-950 dark:hover:bg-zinc-200"
         >
-          {isSubmitting
+          {busy
             ? 'กำลังบันทึก…'
             : name.trim()
               ? `บันทึกปล่อยกู้ ${name.trim()} · ${formatBaht(principal)}`
@@ -398,3 +412,5 @@ export function NewLoanSheet({ open, prefill, customers, availableCash, isSubmit
     </BottomSheet>
   );
 }
+
+export default NewLoanSheet;

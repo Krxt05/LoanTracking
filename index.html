@@ -11,6 +11,45 @@
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
     <meta name="apple-mobile-web-app-title" content="Pocket Bank" />
 
+    <!-- ซิงค์โหมดมืดก่อน First Paint เพื่อป้องกันจอขาวกะพริบบน iPhone -->
+    <script>
+      try {
+        var m = localStorage.getItem('lt_theme_mode_v1');
+        var d =
+          m === 'dark' ||
+          ((!m || m === 'system') && window.matchMedia('(prefers-color-scheme: dark)').matches);
+        if (d) {
+          document.documentElement.classList.add('dark');
+          var tc = document.querySelector('meta[name="theme-color"]');
+          if (tc) tc.setAttribute('content', '#09090B');
+        }
+      } catch (e) {}
+    </script>
+
+    <!-- Preconnect ลดเวลาจับมือ TCP/TLS สำหรับฟอนต์และ Google Sheets CSV -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="preconnect" href="https://docs.google.com" crossorigin />
+
+    <!-- โหลดฟอนต์แบบ Non-Render-Blocking (ตัดน้ำหนักที่ไม่ได้ใช้ออก + display=swap) -->
+    <link
+      rel="preload"
+      as="style"
+      href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700&family=IBM+Plex+Sans+Thai:wght@400;600;700&family=Geist+Mono:wght@400;600;700&display=swap"
+    />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700&family=IBM+Plex+Sans+Thai:wght@400;600;700&family=Geist+Mono:wght@400;600;700&display=swap"
+      media="print"
+      onload="this.media='all'"
+    />
+    <noscript>
+      <link
+        rel="stylesheet"
+        href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700&family=IBM+Plex+Sans+Thai:wght@400;600;700&family=Geist+Mono:wght@400;600;700&display=swap"
+      />
+    </noscript>
+
     <!-- PWA Manifest -->
     <link rel="manifest" href="/manifest.webmanifest" />
 

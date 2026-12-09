@@ -1,7 +1,7 @@
 // ─────────────────────────────────────────────────────────────
 // pages/LoansPage.tsx — สมุดทะเบียนลูกหนี้ (Desktop = Data Table แบบ Stripe / Mobile = Hairline Ledger)
 // ─────────────────────────────────────────────────────────────
-import { useEffect, useMemo, useState } from 'react';
+import { useDeferredValue, useEffect, useMemo, useState } from 'react';
 import { Search, Send, X } from 'lucide-react';
 import type {
   CustomerSummary,
@@ -36,23 +36,35 @@ export function LoansPage({
 }: LoansPageProps) {
   const [filter, setFilter] = useState<LoanFilterTab>(initialFilter);
   const [query, setQuery] = useState('');
+  const deferredQuery = useDeferredValue(query);
   const [sortBy, setSortBy] = useState<LoanSortBy>('due-asc');
 
   useEffect(() => {
     setFilter(initialFilter);
   }, [initialFilter]);
 
-  const counts = useMemo(
-    () => ({
-      active: loans.filter(isLoanActive).length,
+  const counts = useMemo(() => {
+    let active = 0;
+    let renewed = 0;
+    let paid = 0;
+    let defaulted = 0;
+    let withdrawn = 0;
+    for (const l of loans) {
+      if (l.isWithdrawn) withdrawn += 1;
+      else if (l.isScam) defaulted += 1;
+      else if (l.isPaid) paid += 1;
+      else if (l.isRenewed) renewed += 1;
+      else active += 1;
+    }
+    return {
+      active,
       customers: customers.length,
-      renewed: loans.filter((l) => l.isRenewed).length,
-      paid: loans.filter((l) => l.isPaid).length,
-      defaulted: loans.filter((l) => l.isScam).length,
-      withdrawn: loans.filter((l) => l.isWithdrawn).length,
-    }),
-    [loans, customers]
-  );
+      renewed,
+      paid,
+      defaulted,
+      withdrawn,
+    };
+  }, [loans, customers.length]);
 
   const filteredLoans = useMemo(() => {
     if (filter === 'customers') return [];
@@ -65,7 +77,7 @@ export function LoansPage({
       return true;
     });
 
-    const q = query.trim().toLowerCase();
+    const q = deferredQuery.trim().toLowerCase();
     if (q) {
       list = list.filter(
         (l) => l.name.toLowerCase().includes(q) || l.id.toLowerCase().includes(q)
@@ -90,11 +102,11 @@ export function LoansPage({
       default:
         return cloned.reverse();
     }
-  }, [loans, filter, query, sortBy]);
+  }, [loans, filter, deferredQuery, sortBy]);
 
   const filteredCustomers = useMemo(() => {
     if (filter !== 'customers') return [];
-    const q = query.trim().toLowerCase();
+    const q = deferredQuery.trim().toLowerCase();
     const base = q
       ? customers.filter((c) => c.name.toLowerCase().includes(q))
       : customers;
@@ -106,7 +118,7 @@ export function LoansPage({
       return [...base].sort((a, b) => a.name.localeCompare(b.name, 'th'));
     }
     return base;
-  }, [customers, filter, query, sortBy]);
+  }, [customers, filter, deferredQuery, sortBy]);
 
   const filterTabs: { id: LoanFilterTab; label: string; count: number }[] = [
     { id: 'active', label: 'กำลังกู้', count: counts.active },
@@ -370,3 +382,5 @@ export function LoansPage({
     </div>
   );
 }
+
+export default LoansPage;

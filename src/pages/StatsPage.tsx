@@ -334,3 +334,5 @@ export function StatsPage({ loans, summary, capital, onSelectLoan }: StatsPagePr
     </div>
   );
 }
+
+export default StatsPage;

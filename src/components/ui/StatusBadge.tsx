@@ -1,7 +1,7 @@
 // ─────────────────────────────────────────────────────────────
 // components/ui/StatusBadge.tsx — ป้ายสถานะแบบมินิมอลพร้อมจุดสีสื่อความหมายชัดเจนทั้ง Light/Dark
 // ─────────────────────────────────────────────────────────────
-import React from 'react';
+import React, { memo } from 'react';
 import type { CustomerSummary, LoanRecord } from '../../types/loan';
 import { cn, diffCalendarDays, parseSheetDate, startOfDay } from '../../lib/format';
 
@@ -26,7 +26,7 @@ const TONE_STYLES: Record<BadgeTone, { pill: string; dot: string }> = {
   },
 };
 
-export function Badge({
+export const Badge = memo(function Badge({
   tone = 'neutral',
   showDot = true,
   children,
@@ -50,7 +50,7 @@ export function Badge({
       {children}
     </span>
   );
-}
+});
 
 export function getLoanBadgeMeta(
   loan: LoanRecord,
@@ -74,14 +74,18 @@ export function getLoanBadgeMeta(
   return { label: 'กำลังกู้', tone: 'neutral' };
 }
 
-export function LoanStatusBadge({ loan }: { loan: LoanRecord }) {
+export const LoanStatusBadge = memo(function LoanStatusBadge({ loan }: { loan: LoanRecord }) {
   const { label, tone } = getLoanBadgeMeta(loan);
   return <Badge tone={tone}>{label}</Badge>;
-}
+});
 
-export function CustomerTierBadge({ tier }: { tier: CustomerSummary['tier'] }) {
+export const CustomerTierBadge = memo(function CustomerTierBadge({
+  tier,
+}: {
+  tier: CustomerSummary['tier'];
+}) {
   if (tier === 'blacklist') return <Badge tone="rose">เคยบิด</Badge>;
   if (tier === 'vip') return <Badge tone="emerald">ลูกค้าประจำ</Badge>;
   if (tier === 'regular') return <Badge tone="neutral" showDot={false}>คุ้นเคย</Badge>;
   return <Badge tone="neutral" showDot={false}>รายใหม่</Badge>;
-}
+});

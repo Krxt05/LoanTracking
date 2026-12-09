@@ -1,29 +1,30 @@
 // ─────────────────────────────────────────────────────────────
 // components/loans/CollectionCard.tsx — แถวงานทวงแบบ Ledger Triage (สไตล์ Linear / Stripe)
-// ตัวเลขทั้งยอดปิดและต่อดอกคมชัด + ปุ่มกดนิ้วเดียวสูง 44px ไม่เบียดขอบ
+// ตัวเลขทั้งยอดปิดและต่อดอกคมชัด + ปุ่มกดนิ้วเดียวสูง 44px ไม่เบียดขอบ + Memoized ลด Re-render
 // ─────────────────────────────────────────────────────────────
+import { memo } from 'react';
 import { Copy, Send } from 'lucide-react';
-import type { LoanRecord } from '../../types/loan';
+import type { LoanRecord, LoanStatusAction } from '../../types/loan';
 import { cn, formatBaht, formatThaiShortDate } from '../../lib/format';
 import { estimateLoanPenalty } from '../../lib/loanCalc';
 
 interface CollectionCardProps {
   loan: LoanRecord;
   now?: Date;
+  isPending?: boolean;
   onQuickCopy: (loan: LoanRecord, withPenalty: boolean) => void;
   onOpenReminder: (loan: LoanRecord) => void;
-  onQuickRenew: (loan: LoanRecord) => void;
-  onQuickPay: (loan: LoanRecord) => void;
+  onOpenSettle: (loan: LoanRecord, action: LoanStatusAction) => void;
   onSelectDetail: (loan: LoanRecord) => void;
 }
 
-export function CollectionCard({
+export const CollectionCard = memo(function CollectionCard({
   loan,
   now = new Date(),
+  isPending = false,
   onQuickCopy,
   onOpenReminder,
-  onQuickRenew,
-  onQuickPay,
+  onOpenSettle,
   onSelectDetail,
 }: CollectionCardProps) {
   const penEst = estimateLoanPenalty(loan, now);
@@ -37,7 +38,7 @@ export function CollectionCard({
   return (
     <div
       className={cn(
-        'px-4 py-4 transition-colors hover:bg-zinc-50/70 sm:px-5 dark:hover:bg-white/[0.025]',
+        'ledger-row px-4 py-4 transition-colors hover:bg-zinc-50/70 sm:px-5 dark:hover:bg-white/[0.025]',
         isOverdue
           ? 'border-l-[3px] border-l-red-500'
           : isLateHour
@@ -69,7 +70,9 @@ export function CollectionCard({
             <h3 className="truncate text-base font-bold text-zinc-950 dark:text-zinc-50">
               {loan.name}
             </h3>
-            <span className="num text-xs text-zinc-400 dark:text-zinc-500">{loan.id}</span>
+            <span className="num text-xs text-zinc-400 dark:text-zinc-500">
+              {loan.id.startsWith('TMP_') ? 'กำลังซิงค์รหัส…' : loan.id}
+            </span>
             {isOverdue ? (
               <span className="rounded bg-red-500/10 px-1.5 py-0.5 text-xs font-semibold text-red-600 dark:bg-red-500/16 dark:text-red-300">
                 เลย {penEst.daysLate || loan.daysLate} วัน
@@ -156,26 +159,28 @@ export function CollectionCard({
 
         <button
           type="button"
-          onClick={() => onQuickRenew(loan)}
-          className="flex h-11 flex-1 items-center justify-center rounded-xl bg-subtle px-3 text-[13px] font-semibold whitespace-nowrap text-zinc-900 hover:bg-zinc-200/80 sm:flex-none sm:px-4 dark:text-zinc-100 dark:hover:bg-zinc-700/80"
+          disabled={isPending}
+          onClick={() => onOpenSettle(loan, 'ต่อดอก')}
+          className="flex h-11 flex-1 items-center justify-center rounded-xl bg-subtle px-3 text-[13px] font-semibold whitespace-nowrap text-zinc-900 hover:bg-zinc-200/80 disabled:opacity-45 sm:flex-none sm:px-4 dark:text-zinc-100 dark:hover:bg-zinc-700/80"
         >
-          ต่อดอก
+          {isPending ? 'รอซิงค์…' : 'ต่อดอก'}
         </button>
 
         <button
           type="button"
-          onClick={() => onQuickPay(loan)}
-          className="flex h-11 flex-1 items-center justify-center rounded-xl bg-zinc-950 px-3.5 text-[13px] font-semibold whitespace-nowrap text-white hover:bg-zinc-800 sm:flex-none sm:px-5 dark:bg-zinc-100 dark:text-zinc-950 dark:hover:bg-zinc-200"
+          disabled={isPending}
+          onClick={() => onOpenSettle(loan, 'ชำระแล้ว')}
+          className="flex h-11 flex-1 items-center justify-center rounded-xl bg-zinc-950 px-3.5 text-[13px] font-semibold whitespace-nowrap text-white hover:bg-zinc-800 disabled:opacity-45 sm:flex-none sm:px-5 dark:bg-zinc-100 dark:text-zinc-950 dark:hover:bg-zinc-200"
         >
-          ปิดยอด
+          {isPending ? 'รอซิงค์…' : 'ปิดยอด'}
         </button>
       </div>
     </div>
   );
-}
+});
 
 /** แถวรายการล่วงหน้าแบบกระชับ */
-export function UpcomingCompactCard({
+export const UpcomingCompactCard = memo(function UpcomingCompactCard({
   loan,
   onSelect,
   onOpenReminder,
@@ -195,14 +200,16 @@ export function UpcomingCompactCard({
           onSelect(loan);
         }
       }}
-      className="flex min-h-[60px] items-center justify-between gap-3 px-4 py-3.5 transition-colors hover:bg-zinc-50/70 dark:hover:bg-white/[0.025]"
+      className="ledger-row flex min-h-[60px] items-center justify-between gap-3 px-4 py-3.5 transition-colors hover:bg-zinc-50/70 dark:hover:bg-white/[0.025]"
     >
       <div className="min-w-0">
         <div className="flex items-center gap-2">
           <span className="truncate text-sm font-bold text-zinc-950 dark:text-zinc-100">
             {loan.name}
           </span>
-          <span className="num text-xs text-zinc-400 dark:text-zinc-500">{loan.id}</span>
+          <span className="num text-xs text-zinc-400 dark:text-zinc-500">
+            {loan.id.startsWith('TMP_') ? 'กำลังซิงค์…' : loan.id}
+          </span>
         </div>
         <div className="mt-0.5 text-xs text-zinc-500 dark:text-zinc-400">
           ครบ {formatThaiShortDate(loan.dueDate, true)} · ต่อดอก{' '}
@@ -235,4 +242,4 @@ export function UpcomingCompactCard({
       </div>
     </div>
   );
-}
+});

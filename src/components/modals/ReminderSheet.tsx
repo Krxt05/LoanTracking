@@ -1,7 +1,7 @@
 // ─────────────────────────────────────────────────────────────
 // components/modals/ReminderSheet.tsx — ข้อความทวงหนี้ Messenger และแก้ไข Template
 // ─────────────────────────────────────────────────────────────
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Copy, Send } from 'lucide-react';
 import type { LoanRecord } from '../../types/loan';
 import { cn, formatBaht } from '../../lib/format';
@@ -37,23 +37,31 @@ export function ReminderSheet({
   const [draft, setDraft] = useState(template);
   const [isSaving, setIsSaving] = useState(false);
   const [mode, setMode] = useState<ReminderMode>('standard');
+  const saveLockRef = useRef(false);
 
-  const penEst = useMemo(() => (loan ? estimateLoanPenalty(loan, new Date()) : null), [loan]);
+  const lastLoanRef = useRef<LoanRecord | null>(loan);
+  if (loan) lastLoanRef.current = loan;
+  const open = Boolean(loan) || editTemplateOnly;
+  const viewLoan = open ? (loan ?? (editTemplateOnly ? null : lastLoanRef.current)) : lastLoanRef.current;
+
+  const penEst = useMemo(
+    () => (viewLoan ? estimateLoanPenalty(viewLoan, new Date()) : null),
+    [viewLoan]
+  );
 
   useEffect(() => {
     setIsEditingTemplate(editTemplateOnly);
     setDraft(template);
+    saveLockRef.current = false;
+    setIsSaving(false);
     if (loan) {
       const est = estimateLoanPenalty(loan, new Date());
       setMode(est.suggestedAmount > 0 ? 'late-with-penalty' : 'standard');
     }
   }, [loan, editTemplateOnly, template]);
 
-  const open = Boolean(loan) || editTemplateOnly;
-  if (!open) return null;
-
-  const renderedText = loan
-    ? renderReminderMessage(template, loan, {
+  const renderedText = viewLoan
+    ? renderReminderMessage(template, viewLoan, {
         mode,
         penaltyEstimate: penEst ?? undefined,
       })
@@ -88,12 +96,18 @@ export function ReminderSheet({
   };
 
   const handleSaveTemplate = async () => {
+    if (isSaving || saveLockRef.current) return;
+    saveLockRef.current = true;
     setIsSaving(true);
-    const ok = await onSaveTemplate(draft);
-    setIsSaving(false);
-    if (ok) {
-      if (editTemplateOnly) onClose();
-      else setIsEditingTemplate(false);
+    try {
+      const ok = await onSaveTemplate(draft);
+      if (ok) {
+        if (editTemplateOnly) onClose();
+        else setIsEditingTemplate(false);
+      }
+    } finally {
+      saveLockRef.current = false;
+      setIsSaving(false);
     }
   };
 
@@ -104,13 +118,13 @@ export function ReminderSheet({
       subtitle={
         isEditingTemplate
           ? 'บันทึกไว้บน Vercel KV ไม่เก็บเลขบัญชีลงซอร์สโค้ด'
-          : loan
-            ? `${loan.name} · ${loan.id}`
+          : viewLoan
+            ? `${viewLoan.name} · ${viewLoan.id}`
             : undefined
       }
       title={isEditingTemplate ? 'แก้ไขข้อความทวงหนี้' : 'ข้อความทวงหนี้'}
       headerRight={
-        !editTemplateOnly && loan ? (
+        !editTemplateOnly && viewLoan ? (
           <button
             type="button"
             onClick={() => {
@@ -224,3 +238,5 @@ export function ReminderSheet({
     </BottomSheet>
   );
 }
+
+export default ReminderSheet;

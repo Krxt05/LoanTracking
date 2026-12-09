@@ -1,6 +1,7 @@
 // ─────────────────────────────────────────────────────────────
-// components/loans/LoanRowCard.tsx — แถวรายการสัญญาแบบ Ledger คมชัดบนมือถือ
+// components/loans/LoanRowCard.tsx — แถวรายการสัญญาแบบ Ledger คมชัดบนมือถือ (Memoized)
 // ─────────────────────────────────────────────────────────────
+import { memo } from 'react';
 import { Send } from 'lucide-react';
 import type { LoanRecord } from '../../types/loan';
 import { cn, formatBaht, formatThaiShortDate } from '../../lib/format';
@@ -13,7 +14,11 @@ interface LoanRowCardProps {
   onRemind?: (loan: LoanRecord) => void;
 }
 
-export function LoanRowCard({ loan, onSelect, onRemind }: LoanRowCardProps) {
+export const LoanRowCard = memo(function LoanRowCard({
+  loan,
+  onSelect,
+  onRemind,
+}: LoanRowCardProps) {
   const active = isLoanActive(loan);
   const displayAmount =
     loan.isScam || loan.isWithdrawn
@@ -33,7 +38,7 @@ export function LoanRowCard({ loan, onSelect, onRemind }: LoanRowCardProps) {
           onSelect(loan);
         }
       }}
-      className="flex min-h-[64px] items-center justify-between gap-3 px-4 py-3.5 transition-colors hover:bg-zinc-50/80 dark:hover:bg-white/[0.025]"
+      className="ledger-row flex min-h-[64px] items-center justify-between gap-3 px-4 py-3.5 transition-colors hover:bg-zinc-50/80 dark:hover:bg-white/[0.025]"
     >
       <div className="min-w-0">
         <div className="flex flex-wrap items-center gap-2">
@@ -43,7 +48,9 @@ export function LoanRowCard({ loan, onSelect, onRemind }: LoanRowCardProps) {
           <LoanStatusBadge loan={loan} />
         </div>
         <div className="mt-1 flex flex-wrap items-center gap-1.5 text-xs text-zinc-500 dark:text-zinc-400">
-          <span className="num">{loan.id}</span>
+          <span className="num">
+            {loan.id.startsWith('TMP_') ? 'กำลังซิงค์รหัส…' : loan.id}
+          </span>
           {!loan.isWithdrawn ? (
             <>
               <span>·</span>
@@ -105,4 +112,4 @@ export function LoanRowCard({ loan, onSelect, onRemind }: LoanRowCardProps) {
       </div>
     </div>
   );
-}
+});

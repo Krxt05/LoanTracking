@@ -1,11 +1,10 @@
-@import url('https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=IBM+Plex+Sans+Thai:wght@400;500;600;700&family=Geist+Mono:wght@400;500;600;700&display=swap');
 @import "tailwindcss";
 
 @custom-variant dark (&:where(.dark, .dark *));
 
 @theme {
-  --font-sans: "Manrope", "IBM Plex Sans Thai", -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
-  --font-mono: "Geist Mono", "IBM Plex Sans Thai", ui-monospace, SFMono-Regular, monospace;
+  --font-sans: "Manrope", "IBM Plex Sans Thai", -apple-system, BlinkMacSystemFont, "Thonburi", system-ui, sans-serif;
+  --font-mono: "Geist Mono", "IBM Plex Sans Thai", "SF Mono", ui-monospace, SFMono-Regular, monospace;
 }
 
 @theme inline {
@@ -46,6 +45,11 @@ html.dark {
   color-scheme: dark;
 }
 
+html {
+  touch-action: manipulation;
+  -webkit-text-size-adjust: 100%;
+}
+
 html,
 body {
   background-color: var(--bg-canvas);
@@ -54,7 +58,6 @@ body {
   -webkit-tap-highlight-color: transparent;
   overscroll-behavior-y: none;
   -webkit-font-smoothing: antialiased;
-  text-rendering: optimizeLegibility;
 }
 
 h1,
@@ -98,15 +101,24 @@ label {
 button:not(:disabled) {
   cursor: pointer;
   transition:
-    transform 180ms var(--ease-out-expo),
-    opacity 180ms var(--ease-out-expo),
-    background-color 180ms var(--ease-out-expo),
-    border-color 180ms var(--ease-out-expo),
-    color 180ms var(--ease-out-expo);
+    transform 140ms var(--ease-out-expo),
+    opacity 140ms var(--ease-out-expo),
+    background-color 150ms var(--ease-out-expo),
+    border-color 150ms var(--ease-out-expo),
+    color 150ms var(--ease-out-expo);
 }
 
 button:not(:disabled):active {
-  transform: scale(0.98);
+  transform: scale3d(0.98, 0.98, 1);
+}
+
+[role="button"] {
+  cursor: pointer;
+  transition: opacity 120ms ease-out, background-color 140ms ease-out;
+}
+
+[role="button"]:active {
+  opacity: 0.82;
 }
 
 button:focus-visible,
@@ -131,33 +143,67 @@ textarea:focus-visible,
   padding-bottom: calc(5.75rem + env(safe-area-inset-bottom, 0px));
 }
 
+.scroll-touch {
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
+}
+
 .no-scrollbar {
   -ms-overflow-style: none;
   scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior-x: contain;
 }
 .no-scrollbar::-webkit-scrollbar {
   display: none;
 }
 
+.ledger-row {
+  contain: layout style;
+}
+
+/* ── GPU-Composited 60/120fps Animations (transform & opacity เท่านั้น) ── */
 @keyframes sheetSlideUp {
   from {
     opacity: 0;
-    transform: translateY(28px);
+    transform: translate3d(0, 32px, 0);
   }
   to {
     opacity: 1;
-    transform: translateY(0);
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes sheetSlideDown {
+  from {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    opacity: 0;
+    transform: translate3d(0, 32px, 0);
   }
 }
 
 @keyframes dialogPop {
   from {
     opacity: 0;
-    transform: scale(0.97) translateY(8px);
+    transform: translate3d(0, 8px, 0) scale3d(0.97, 0.97, 1);
   }
   to {
     opacity: 1;
-    transform: scale(1) translateY(0);
+    transform: translate3d(0, 0, 0) scale3d(1, 1, 1);
+  }
+}
+
+@keyframes dialogPopOut {
+  from {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale3d(1, 1, 1);
+  }
+  to {
+    opacity: 0;
+    transform: translate3d(0, 8px, 0) scale3d(0.97, 0.97, 1);
   }
 }
 
@@ -170,18 +216,75 @@ textarea:focus-visible,
   }
 }
 
+@keyframes fadeOutBackdrop {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes tabFadeIn {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 4px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes toastSlideIn {
+  from {
+    opacity: 0;
+    transform: translate3d(0, -10px, 0) scale3d(0.98, 0.98, 1);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale3d(1, 1, 1);
+  }
+}
+
 .animate-sheet {
-  animation: sheetSlideUp 260ms var(--ease-out-expo) both;
+  will-change: transform, opacity;
+  backface-visibility: hidden;
+  animation: sheetSlideUp 240ms var(--ease-out-expo) both;
+}
+
+.animate-sheet-exit {
+  will-change: transform, opacity;
+  backface-visibility: hidden;
+  animation: sheetSlideDown 170ms ease-in both;
 }
 
 @media (min-width: 768px) {
   .animate-sheet {
     animation: dialogPop 200ms var(--ease-out-expo) both;
   }
+  .animate-sheet-exit {
+    animation: dialogPopOut 150ms ease-in both;
+  }
 }
 
 .animate-backdrop {
-  animation: fadeInBackdrop 200ms var(--ease-out-expo) both;
+  will-change: opacity;
+  animation: fadeInBackdrop 190ms var(--ease-out-expo) both;
+}
+
+.animate-backdrop-exit {
+  will-change: opacity;
+  animation: fadeOutBackdrop 160ms ease-in both;
+}
+
+.animate-tab {
+  animation: tabFadeIn 150ms var(--ease-out-expo) both;
+}
+
+.animate-toast {
+  will-change: transform, opacity;
+  animation: toastSlideIn 200ms var(--ease-out-expo) both;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -190,8 +293,11 @@ textarea:focus-visible,
   *::after {
     animation-duration: 1ms !important;
     transition-duration: 1ms !important;
+    scroll-behavior: auto !important;
   }
-  button:not(:disabled):active {
+  button:not(:disabled):active,
+  [role="button"]:active {
     transform: none;
+    opacity: 1;
   }
 }

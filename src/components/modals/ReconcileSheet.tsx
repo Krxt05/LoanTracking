@@ -1,7 +1,7 @@
 // ─────────────────────────────────────────────────────────────
 // components/modals/ReconcileSheet.tsx — เทียบยอดเงินสดกับบัญชีธนาคารจริง (/api/capital)
 // ─────────────────────────────────────────────────────────────
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type { CapitalConfig, DashboardSummary } from '../../types/loan';
 import { cn, formatBaht } from '../../lib/format';
 import { BottomSheet } from '../ui/BottomSheet';
@@ -23,9 +23,14 @@ export function ReconcileSheet({
 }: ReconcileSheetProps) {
   const [bankInput, setBankInput] = useState('');
   const [isSaving, setIsSaving] = useState(false);
+  const saveLockRef = useRef(false);
 
   useEffect(() => {
-    if (!open) return;
+    if (!open) {
+      saveLockRef.current = false;
+      setIsSaving(false);
+      return;
+    }
     setBankInput(String(Math.round(summary.available)));
   }, [open, summary.available]);
 
@@ -36,11 +41,16 @@ export function ReconcileSheet({
   const lastHistory = capitalCfg.history?.[0];
 
   const handleApply = async () => {
-    if (!isValid || diff === 0) return;
+    if (!isValid || diff === 0 || isSaving || saveLockRef.current) return;
+    saveLockRef.current = true;
     setIsSaving(true);
-    const ok = await onReconcile(parsedBank);
-    setIsSaving(false);
-    if (ok) onClose();
+    try {
+      const ok = await onReconcile(parsedBank);
+      if (ok) onClose();
+    } finally {
+      saveLockRef.current = false;
+      setIsSaving(false);
+    }
   };
 
   return (
@@ -141,3 +151,5 @@ export function ReconcileSheet({
     </BottomSheet>
   );
 }
+
+export default ReconcileSheet;

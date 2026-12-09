@@ -9,25 +9,7 @@ export const DEFAULT_CAPITAL = 11980;
 const CAPITAL_CACHE_KEY = 'lt_capital_cache_v1';
 const REMINDER_CACHE_KEY = 'lt_reminder_cache_v1';
 
-export async function fetchCapital(): Promise<CapitalConfig> {
-  try {
-    const res = await fetch('/api/capital', { cache: 'no-store' });
-    const contentType = res.headers.get('content-type') || '';
-    if (res.ok && contentType.includes('application/json')) {
-      const json = (await res.json()) as CapitalConfig;
-      if (typeof json?.capital === 'number' && json.capital > 0) {
-        try {
-          localStorage.setItem(CAPITAL_CACHE_KEY, JSON.stringify(json));
-        } catch {
-          // ignore
-        }
-        return json;
-      }
-    }
-  } catch {
-    // fallback below
-  }
-
+export function readCachedCapital(): CapitalConfig {
   try {
     const cached = localStorage.getItem(CAPITAL_CACHE_KEY);
     if (cached) {
@@ -37,8 +19,50 @@ export async function fetchCapital(): Promise<CapitalConfig> {
   } catch {
     // ignore
   }
-
   return { capital: DEFAULT_CAPITAL };
+}
+
+export function writeCachedCapital(cfg: CapitalConfig): void {
+  try {
+    localStorage.setItem(CAPITAL_CACHE_KEY, JSON.stringify(cfg));
+  } catch {
+    // ignore
+  }
+}
+
+export function readCachedReminderTemplate(): string | null {
+  try {
+    const val = localStorage.getItem(REMINDER_CACHE_KEY);
+    return val && val.trim() ? val : null;
+  } catch {
+    return null;
+  }
+}
+
+export function writeCachedReminderTemplate(template: string): void {
+  try {
+    localStorage.setItem(REMINDER_CACHE_KEY, template);
+  } catch {
+    // ignore
+  }
+}
+
+export async function fetchCapital(): Promise<CapitalConfig> {
+  try {
+    const res = await fetch('/api/capital', { cache: 'no-store' });
+    const contentType = res.headers.get('content-type') || '';
+    if (res.ok && contentType.includes('application/json')) {
+      const json = (await res.json()) as CapitalConfig;
+      if (typeof json?.capital === 'number' && json.capital > 0) {
+        writeCachedCapital(json);
+        return json;
+      }
+    }
+  } catch {
+    // fallback below
+  }
+
+  return readCachedCapital();
 }
 
 export async function saveCapital(
@@ -90,11 +114,7 @@ export async function fetchReminderTemplate(): Promise<string | null> {
     if (res.ok && contentType.includes('application/json')) {
       const json = await res.json();
       if (typeof json?.template === 'string' && json.template.trim()) {
-        try {
-          localStorage.setItem(REMINDER_CACHE_KEY, json.template);
-        } catch {
-          // ignore
-        }
+        writeCachedReminderTemplate(json.template);
         return json.template;
       }
     }
@@ -102,11 +122,7 @@ export async function fetchReminderTemplate(): Promise<string | null> {
     // fallback below
   }
 
-  try {
-    return localStorage.getItem(REMINDER_CACHE_KEY);
-  } catch {
-    return null;
-  }
+  return readCachedReminderTemplate();
 }
 
 export async function saveReminderTemplate(template: string): Promise<boolean> {

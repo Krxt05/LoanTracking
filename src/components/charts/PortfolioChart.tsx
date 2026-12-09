@@ -1,7 +1,8 @@
 // ─────────────────────────────────────────────────────────────
-// components/charts/PortfolioChart.tsx — กราฟพอร์ตสุทธิสไตล์ Editorial Fintech (รองรับทั้งแตะและลากนิ้วบน iPhone)
+// components/charts/PortfolioChart.tsx — กราฟพอร์ตสุทธิสไตล์ Editorial Fintech
+// ปรับจูน Touch Scrubbing 60/120fps บน iPhone: แคช BoundingRect ไม่เกิด Layout Thrash ขณะลากนิ้ว
 // ─────────────────────────────────────────────────────────────
-import React, { useMemo, useState } from 'react';
+import React, { memo, useMemo, useRef, useState } from 'react';
 import type { PortfolioPoint } from '../../lib/analytics';
 import { cn, formatBaht } from '../../lib/format';
 
@@ -12,9 +13,22 @@ interface PortfolioChartProps {
   initialCapital: number;
 }
 
-export function PortfolioChart({ series, initialCapital }: PortfolioChartProps) {
+const W = 540;
+const H = 180;
+const padL = 6;
+const padR = 46;
+const padT = 12;
+const padB = 24;
+const cW = W - padL - padR;
+const cH = H - padT - padB;
+
+export const PortfolioChart = memo(function PortfolioChart({
+  series,
+  initialCapital,
+}: PortfolioChartProps) {
   const [timeframe, setTimeframe] = useState<Timeframe>('3M');
   const [activeIdx, setActiveIdx] = useState<number | null>(null);
+  const cachedRectRef = useRef<{ left: number; width: number } | null>(null);
 
   const pts = useMemo(() => {
     if (timeframe === 'ALL') return series;
@@ -24,7 +38,47 @@ export function PortfolioChart({ series, initialCapital }: PortfolioChartProps) 
     return filtered.length >= 2 ? filtered : series;
   }, [series, timeframe]);
 
-  if (pts.length < 2) {
+  // คำนวณเส้น SVG Path เฉพาะตอนข้อมูลหรือช่วงเวลาเปลี่ยน ไม่คำนวณซ้ำทุกเฟรมขณะลากนิ้ว
+  const geometry = useMemo(() => {
+    if (pts.length < 2) return null;
+
+    const allValues = pts
+      .flatMap((p) => [p.portfolio, p.forecast])
+      .filter((v): v is number => v !== undefined);
+    const minV = Math.min(...allValues, initialCapital) * 0.97;
+    const maxV = Math.max(...allValues, initialCapital) * 1.03;
+    const range = Math.max(1, maxV - minV);
+
+    const toX = (i: number) => padL + (i / Math.max(1, pts.length - 1)) * cW;
+    const toY = (v: number) => padT + cH - ((v - minV) / range) * cH;
+
+    let histPath = '';
+    let fcPath = '';
+    let firstHistIdx = -1;
+    let lastHistIdx = -1;
+
+    pts.forEach((p, i) => {
+      if (p.portfolio !== undefined) {
+        if (firstHistIdx === -1) firstHistIdx = i;
+        lastHistIdx = i;
+        histPath += `${histPath === '' ? 'M' : 'L'}${toX(i).toFixed(1)},${toY(p.portfolio).toFixed(1)} `;
+      }
+      if (p.forecast !== undefined) {
+        fcPath += `${fcPath === '' ? 'M' : 'L'}${toX(i).toFixed(1)},${toY(p.forecast).toFixed(1)} `;
+      }
+    });
+
+    const fillPath =
+      firstHistIdx !== -1 && lastHistIdx > firstHistIdx
+        ? `${histPath}L${toX(lastHistIdx).toFixed(1)},${(padT + cH).toFixed(1)} L${toX(firstHistIdx).toFixed(1)},${(padT + cH).toFixed(1)} Z`
+        : '';
+
+    const yTicks = [0, 0.5, 1].map((f) => minV + f * range);
+
+    return { minV, range, histPath, fcPath, fillPath, yTicks };
+  }, [pts, initialCapital]);
+
+  if (!geometry) {
     return (
       <div className="flex h-44 items-center justify-center text-xs text-zinc-400">
         ข้อมูลยังไม่เพียงพอสำหรับแสดงกราฟ
@@ -32,63 +86,38 @@ export function PortfolioChart({ series, initialCapital }: PortfolioChartProps) 
     );
   }
 
-  const W = 540;
-  const H = 180;
-  const padL = 6;
-  const padR = 46;
-  const padT = 12;
-  const padB = 24;
-  const cW = W - padL - padR;
-  const cH = H - padT - padB;
-
-  const allValues = pts
-    .flatMap((p) => [p.portfolio, p.forecast])
-    .filter((v): v is number => v !== undefined);
-  const minV = Math.min(...allValues, initialCapital) * 0.97;
-  const maxV = Math.max(...allValues, initialCapital) * 1.03;
-  const range = Math.max(1, maxV - minV);
-
+  const { minV, range, histPath, fcPath, fillPath, yTicks } = geometry;
   const toX = (i: number) => padL + (i / Math.max(1, pts.length - 1)) * cW;
   const toY = (v: number) => padT + cH - ((v - minV) / range) * cH;
-
-  let histPath = '';
-  let fcPath = '';
-  let firstHistIdx = -1;
-  let lastHistIdx = -1;
-
-  pts.forEach((p, i) => {
-    if (p.portfolio !== undefined) {
-      if (firstHistIdx === -1) firstHistIdx = i;
-      lastHistIdx = i;
-      histPath += `${histPath === '' ? 'M' : 'L'}${toX(i).toFixed(1)},${toY(p.portfolio).toFixed(1)} `;
-    }
-    if (p.forecast !== undefined) {
-      fcPath += `${fcPath === '' ? 'M' : 'L'}${toX(i).toFixed(1)},${toY(p.forecast).toFixed(1)} `;
-    }
-  });
-
-  const fillPath =
-    firstHistIdx !== -1 && lastHistIdx > firstHistIdx
-      ? `${histPath}L${toX(lastHistIdx).toFixed(1)},${(padT + cH).toFixed(1)} L${toX(firstHistIdx).toFixed(1)},${(padT + cH).toFixed(1)} Z`
-      : '';
-
-  const yTicks = [0, 0.5, 1].map((f) => minV + f * range);
   const fmtAxis = (v: number) => (v >= 1000 ? `${(v / 1000).toFixed(1)}k` : String(Math.round(v)));
 
   const selected = activeIdx !== null && pts[activeIdx] ? pts[activeIdx] : null;
   const selectedVal = selected ? (selected.portfolio ?? selected.forecast ?? 0) : 0;
 
-  const resolveIndexFromClientX = (svg: SVGSVGElement, clientX: number) => {
-    const rect = svg.getBoundingClientRect();
+  const captureRect = (svg: SVGSVGElement) => {
+    const r = svg.getBoundingClientRect();
+    cachedRectRef.current = { left: r.left, width: Math.max(1, r.width) };
+    return cachedRectRef.current;
+  };
+
+  const resolveIndexFromClientX = (svg: SVGSVGElement, clientX: number, useCache: boolean) => {
+    const rect = useCache && cachedRectRef.current ? cachedRectRef.current : captureRect(svg);
     const relX = ((clientX - rect.left) / rect.width) * W;
     const idx = Math.round(((relX - padL) / cW) * (pts.length - 1));
     return Math.max(0, Math.min(pts.length - 1, idx));
   };
 
-  const handleTouchScrub = (e: React.TouchEvent<SVGSVGElement>) => {
+  const handleTouchStart = (e: React.TouchEvent<SVGSVGElement>) => {
     if (e.touches.length === 0) return;
-    const clamped = resolveIndexFromClientX(e.currentTarget, e.touches[0].clientX);
-    setActiveIdx(clamped);
+    captureRect(e.currentTarget);
+    const clamped = resolveIndexFromClientX(e.currentTarget, e.touches[0].clientX, true);
+    setActiveIdx((prev) => (prev === clamped ? prev : clamped));
+  };
+
+  const handleTouchMove = (e: React.TouchEvent<SVGSVGElement>) => {
+    if (e.touches.length === 0) return;
+    const clamped = resolveIndexFromClientX(e.currentTarget, e.touches[0].clientX, true);
+    setActiveIdx((prev) => (prev === clamped ? prev : clamped));
   };
 
   return (
@@ -150,11 +179,11 @@ export function PortfolioChart({ series, initialCapital }: PortfolioChartProps) 
         viewBox={`0 0 ${W} ${H}`}
         className="h-44 w-full touch-pan-y select-none overflow-visible text-zinc-950 dark:text-zinc-100"
         onClick={(e) => {
-          const clamped = resolveIndexFromClientX(e.currentTarget, e.clientX);
+          const clamped = resolveIndexFromClientX(e.currentTarget, e.clientX, false);
           setActiveIdx((prev) => (prev === clamped ? null : clamped));
         }}
-        onTouchStart={handleTouchScrub}
-        onTouchMove={handleTouchScrub}
+        onTouchStart={handleTouchStart}
+        onTouchMove={handleTouchMove}
       >
         <defs>
           <linearGradient id="pf-mono-grad" x1="0" y1="0" x2="0" y2="1">
@@ -252,4 +281,4 @@ export function PortfolioChart({ series, initialCapital }: PortfolioChartProps) 
       </svg>
     </div>
   );
-}
+});

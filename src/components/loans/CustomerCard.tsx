@@ -1,6 +1,7 @@
 // ─────────────────────────────────────────────────────────────
-// components/loans/CustomerCard.tsx — แถวข้อมูลลูกค้ารายบุคคล + ปุ่มกู้ซ้ำแตะเดียว
+// components/loans/CustomerCard.tsx — แถวข้อมูลลูกค้ารายบุคคล + ปุ่มกู้ซ้ำแตะเดียว (Memoized)
 // ─────────────────────────────────────────────────────────────
+import { memo } from 'react';
 import { Plus } from 'lucide-react';
 import type { CustomerSummary } from '../../types/loan';
 import { cn, formatBaht } from '../../lib/format';
@@ -12,7 +13,11 @@ interface CustomerCardProps {
   onQuickLend: (customer: CustomerSummary) => void;
 }
 
-export function CustomerCard({ customer, onSelect, onQuickLend }: CustomerCardProps) {
+export const CustomerCard = memo(function CustomerCard({
+  customer,
+  onSelect,
+  onQuickLend,
+}: CustomerCardProps) {
   const hasActive = customer.activeLoans.length > 0;
   const activeLoan = customer.activeLoans[0];
   const recoveryPct =
@@ -31,7 +36,7 @@ export function CustomerCard({ customer, onSelect, onQuickLend }: CustomerCardPr
           onSelect(customer);
         }
       }}
-      className="px-4 py-3.5 transition-colors hover:bg-zinc-50/80 dark:hover:bg-white/[0.025]"
+      className="ledger-row px-4 py-3.5 transition-colors hover:bg-zinc-50/80 dark:hover:bg-white/[0.025]"
     >
       <div className="flex min-h-[52px] items-center justify-between gap-3">
         <div className="min-w-0">
@@ -79,7 +84,7 @@ export function CustomerCard({ customer, onSelect, onQuickLend }: CustomerCardPr
           <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-subtle">
             <div
               className={cn(
-                'h-full rounded-full transition-all',
+                'h-full rounded-full',
                 recoveryPct >= 100 ? 'bg-emerald-500' : 'bg-zinc-900 dark:bg-zinc-200'
               )}
               style={{ width: `${recoveryPct}%` }}
@@ -92,4 +97,4 @@ export function CustomerCard({ customer, onSelect, onQuickLend }: CustomerCardPr
       )}
     </div>
   );
-}
+});

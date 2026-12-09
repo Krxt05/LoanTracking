@@ -1,7 +1,7 @@
 // ─────────────────────────────────────────────────────────────
 // components/modals/SettleLoanSheet.tsx — บันทึกรับยอด / ต่อดอก / โดนบิด (ปุ่มใหญ่ ตัวเลขชัด)
 // ─────────────────────────────────────────────────────────────
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import type { LoanRecord, LoanStatusAction } from '../../types/loan';
 import {
   cn,
@@ -46,14 +46,25 @@ export function SettleLoanSheet({
     undefined
   );
   const [confirmScam, setConfirmScam] = useState(false);
+  const [localBusy, setLocalBusy] = useState(false);
+  const submitLockRef = useRef(false);
+
+  // เก็บข้อมูลสัญญาล่าสุดไว้ระหว่างเล่น exit animation 170ms ไม่ให้แผ่นหายวับก่อนสไลด์ลง
+  const lastLoanRef = useRef<LoanRecord | null>(loan);
+  if (loan) lastLoanRef.current = loan;
+  const activeLoan = loan ?? lastLoanRef.current;
 
   const penEst = useMemo(
-    () => (loan ? estimateLoanPenalty(loan, new Date()) : null),
-    [loan]
+    () => (activeLoan ? estimateLoanPenalty(activeLoan, new Date()) : null),
+    [activeLoan]
   );
 
   useEffect(() => {
-    if (!loan) return;
+    if (!loan) {
+      submitLockRef.current = false;
+      setLocalBusy(false);
+      return;
+    }
     setAction(initialAction);
     setActionDate(new Date());
     setPenaltyStr(String(estimateLoanPenalty(loan, new Date()).suggestedAmount));
@@ -61,11 +72,12 @@ export function SettleLoanSheet({
     setConfirmScam(false);
   }, [loan, initialAction]);
 
-  if (!loan) return null;
+  if (!activeLoan) return null;
 
+  const busy = isSubmitting || localBusy;
   const penalty = Math.max(0, Math.round(Number(penaltyStr) || 0));
-  const rollover = calculateRollover(loan, penalty, actionDate, basisOverride);
-  const closeTotal = loan.principal + loan.expectedInterest + penalty;
+  const rollover = calculateRollover(activeLoan, penalty, actionDate, basisOverride);
+  const closeTotal = activeLoan.principal + activeLoan.expectedInterest + penalty;
 
   const quickPenalties = [
     { label: 'ไม่ปรับ', value: 0 },
@@ -79,30 +91,38 @@ export function SettleLoanSheet({
   ].filter((item, idx, arr) => arr.findIndex((x) => x.value === item.value) === idx);
 
   const handleSubmit = async () => {
+    if (!loan || busy || submitLockRef.current) return;
     if (action === 'โดนบิด' && !confirmScam) {
       setConfirmScam(true);
       return;
     }
-    const ok = await onConfirm({
-      loan,
-      action,
-      actionDate,
-      penalty: action === 'โดนบิด' ? 0 : penalty,
-      renewFromDate: action === 'ต่อดอก' ? rollover.renewFromDate : undefined,
-    });
-    if (ok) onClose();
+    submitLockRef.current = true;
+    setLocalBusy(true);
+    try {
+      const ok = await onConfirm({
+        loan,
+        action,
+        actionDate,
+        penalty: action === 'โดนบิด' ? 0 : penalty,
+        renewFromDate: action === 'ต่อดอก' ? rollover.renewFromDate : undefined,
+      });
+      if (ok) onClose();
+    } finally {
+      submitLockRef.current = false;
+      setLocalBusy(false);
+    }
   };
 
   return (
     <BottomSheet
       open={Boolean(loan)}
       onClose={onClose}
-      subtitle={`${loan.name} · ${loan.id} · ต้น ${formatBaht(loan.principal)}`}
+      subtitle={`${activeLoan.name} · ${activeLoan.id} · ต้น ${formatBaht(activeLoan.principal)}`}
       title="บันทึกการชำระเงิน"
       footer={
         <button
           type="button"
-          disabled={isSubmitting}
+          disabled={busy}
           onClick={handleSubmit}
           className={cn(
             'flex h-12 w-full items-center justify-center rounded-xl text-sm font-bold transition-colors disabled:opacity-45',
@@ -111,7 +131,7 @@ export function SettleLoanSheet({
               : 'bg-zinc-950 text-white hover:bg-zinc-800 dark:bg-zinc-100 dark:text-zinc-950 dark:hover:bg-zinc-200'
           )}
         >
-          {isSubmitting
+          {busy
             ? 'กำลังบันทึก…'
             : action === 'ชำระแล้ว'
               ? `ยืนยันรับปิดยอด ${formatBaht(closeTotal)}`
@@ -163,8 +183,8 @@ export function SettleLoanSheet({
                 {formatBaht(action === 'ชำระแล้ว' ? closeTotal : rollover.payAmount)}
               </div>
               <div className="num mt-1.5 flex flex-wrap gap-3 text-xs text-zinc-500 dark:text-zinc-400">
-                {action === 'ชำระแล้ว' && <span>ต้น {formatBaht(loan.principal)}</span>}
-                <span>ดอก {formatBaht(loan.expectedInterest)}</span>
+                {action === 'ชำระแล้ว' && <span>ต้น {formatBaht(activeLoan.principal)}</span>}
+                <span>ดอก {formatBaht(activeLoan.expectedInterest)}</span>
                 {penalty > 0 && (
                   <span className="font-semibold text-amber-700 dark:text-amber-400">
                     + ค่าปรับ {formatBaht(penalty)}
@@ -224,7 +244,7 @@ export function SettleLoanSheet({
               <div className="space-y-2.5 border-t border-hairline pt-3.5">
                 <div className="flex items-center justify-between text-xs">
                   <span className="font-bold text-zinc-900 dark:text-zinc-100">
-                    วันครบกำหนดใหม่ (+{loan.daysBorrowed || 7} วัน)
+                    วันครบกำหนดใหม่ (+{activeLoan.daysBorrowed || 7} วัน)
                   </span>
                   <span className="num text-sm font-bold text-zinc-950 dark:text-zinc-50">
                     {formatThaiShortDate(rollover.newDueDate, true)}
@@ -244,7 +264,7 @@ export function SettleLoanSheet({
                   >
                     <div>ต่อจากวันครบเดิม</div>
                     <div className="num mt-0.5 font-normal text-zinc-400">
-                      เริ่ม {formatThaiShortDate(loan.dueDate)}
+                      เริ่ม {formatThaiShortDate(activeLoan.dueDate)}
                     </div>
                   </button>
 
@@ -290,21 +310,23 @@ export function SettleLoanSheet({
         ) : (
           <div className="rounded-xl border border-red-500/25 bg-red-500/[0.06] p-4 dark:border-red-400/25 dark:bg-red-500/10">
             <div className="text-sm font-bold text-zinc-950 dark:text-zinc-50">
-              ยืนยันบันทึกหนี้เสีย {loan.name} ({formatBaht(loan.principal)})
+              ยืนยันบันทึกหนี้เสีย {activeLoan.name} ({formatBaht(activeLoan.principal)})
             </div>
             <p className="mt-1.5 text-xs leading-relaxed text-zinc-600 dark:text-zinc-300">
-              เงินต้น <span className="num font-semibold">{formatBaht(loan.principal)}</span>{' '}
+              เงินต้น <span className="num font-semibold">{formatBaht(activeLoan.principal)}</span>{' '}
               จะถูกตัดเป็นหนี้เสียและหักออกจากกำไรจริงทันที
-              {loan.historicalRenewalInterest > 0 && (
+              {activeLoan.historicalRenewalInterest > 0 && (
                 <>
                   {' '}
                   (เคยรับดอกต่อสัญญามาแล้ว{' '}
                   <span className="num font-semibold">
-                    {formatBaht(loan.historicalRenewalInterest)}
+                    {formatBaht(activeLoan.historicalRenewalInterest)}
                   </span>{' '}
                   ขาดทุนสุทธิ{' '}
                   <span className="num font-semibold">
-                    {formatBaht(Math.max(0, loan.principal - loan.historicalRenewalInterest))}
+                    {formatBaht(
+                      Math.max(0, activeLoan.principal - activeLoan.historicalRenewalInterest)
+                    )}
                   </span>
                   )
                 </>
@@ -316,3 +338,5 @@ export function SettleLoanSheet({
     </BottomSheet>
   );
 }
+
+export default SettleLoanSheet;

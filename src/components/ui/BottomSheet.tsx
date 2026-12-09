@@ -1,7 +1,7 @@
 // ─────────────────────────────────────────────────────────────
-// components/ui/BottomSheet.tsx — แผ่น Bottom Sheet บนมือถือ / Clean Dialog บนจอใหญ่
+// components/ui/BottomSheet.tsx — แผ่น Bottom Sheet บนมือถือ / Clean Dialog บนจอใหญ่ (60fps GPU Enter/Exit)
 // ─────────────────────────────────────────────────────────────
-import React, { useEffect } from 'react';
+import React, { useEffect, useState } from 'react';
 import { X } from 'lucide-react';
 import { cn } from '../../lib/format';
 
@@ -16,6 +16,13 @@ interface BottomSheetProps {
   maxWidthClass?: string;
 }
 
+function prefersReducedMotion(): boolean {
+  return (
+    typeof window !== 'undefined' &&
+    window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  );
+}
+
 export function BottomSheet({
   open,
   onClose,
@@ -26,6 +33,29 @@ export function BottomSheet({
   headerRight,
   maxWidthClass = 'md:max-w-md',
 }: BottomSheetProps) {
+  const [rendered, setRendered] = useState(open);
+  const [closing, setClosing] = useState(false);
+
+  useEffect(() => {
+    if (open) {
+      setRendered(true);
+      setClosing(false);
+      return;
+    }
+    if (!rendered) return;
+    if (prefersReducedMotion()) {
+      setRendered(false);
+      setClosing(false);
+      return;
+    }
+    setClosing(true);
+    const timer = window.setTimeout(() => {
+      setRendered(false);
+      setClosing(false);
+    }, 170);
+    return () => window.clearTimeout(timer);
+  }, [open, rendered]);
+
   useEffect(() => {
     if (!open) return;
     const onKeyDown = (e: KeyboardEvent) => {
@@ -40,23 +70,30 @@ export function BottomSheet({
     };
   }, [open, onClose]);
 
-  if (!open) return null;
+  if (!rendered) return null;
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-end justify-center md:items-center md:p-4"
+      className={cn(
+        'fixed inset-0 z-50 flex items-end justify-center md:items-center md:p-4',
+        closing && 'pointer-events-none'
+      )}
       role="dialog"
       aria-modal="true"
       aria-label={title}
     >
       <div
-        className="animate-backdrop fixed inset-0 bg-black/55 backdrop-blur-[2px]"
+        className={cn(
+          'fixed inset-0 bg-black/55 backdrop-blur-[2px]',
+          closing ? 'animate-backdrop-exit' : 'animate-backdrop'
+        )}
         onClick={onClose}
       />
 
       <div
         className={cn(
-          'animate-sheet relative z-10 flex max-h-[92dvh] w-full flex-col overflow-hidden rounded-t-2xl border border-hairline bg-surface shadow-2xl md:rounded-2xl',
+          'relative z-10 flex max-h-[92dvh] w-full flex-col overflow-hidden rounded-t-2xl border border-hairline bg-surface shadow-2xl md:rounded-2xl',
+          closing ? 'animate-sheet-exit' : 'animate-sheet',
           maxWidthClass
         )}
         onClick={(e) => e.stopPropagation()}
@@ -93,7 +130,7 @@ export function BottomSheet({
         </div>
 
         {/* Content */}
-        <div className="flex-1 overflow-y-auto overscroll-contain px-5 py-4">
+        <div className="scroll-touch flex-1 overflow-y-auto overscroll-contain px-5 py-4">
           {children}
         </div>
 

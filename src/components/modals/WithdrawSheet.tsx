@@ -1,7 +1,7 @@
 // ─────────────────────────────────────────────────────────────
 // components/modals/WithdrawSheet.tsx — บันทึกการเบิกเงินออก (status: "เบิก")
 // ─────────────────────────────────────────────────────────────
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
   cn,
   formatBaht,
@@ -34,22 +34,36 @@ export function WithdrawSheet({
   const [amountStr, setAmountStr] = useState('');
   const [note, setNote] = useState('');
   const [date, setDate] = useState<Date>(() => startOfDay(new Date()));
+  const [localBusy, setLocalBusy] = useState(false);
+  const submitLockRef = useRef(false);
 
   useEffect(() => {
-    if (!open) return;
+    if (!open) {
+      submitLockRef.current = false;
+      setLocalBusy(false);
+      return;
+    }
     setAmountStr('');
     setNote('');
     setDate(startOfDay(new Date()));
   }, [open]);
 
+  const busy = isSubmitting || localBusy;
   const amount = Math.max(0, Number(amountStr) || 0);
-  const canSubmit = amount > 0 && !isSubmitting;
+  const canSubmit = amount > 0 && !busy;
 
   const handleConfirm = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!canSubmit) return;
-    const ok = await onSubmit({ amount, note, date });
-    if (ok) onClose();
+    if (!canSubmit || submitLockRef.current) return;
+    submitLockRef.current = true;
+    setLocalBusy(true);
+    try {
+      const ok = await onSubmit({ amount, note, date });
+      if (ok) onClose();
+    } finally {
+      submitLockRef.current = false;
+      setLocalBusy(false);
+    }
   };
 
   return (
@@ -65,7 +79,7 @@ export function WithdrawSheet({
           onClick={handleConfirm}
           className="h-12 w-full rounded-xl bg-zinc-950 text-sm font-bold text-white hover:bg-zinc-800 disabled:opacity-40 dark:bg-zinc-100 dark:text-zinc-950 dark:hover:bg-zinc-200"
         >
-          {isSubmitting
+          {busy
             ? 'กำลังบันทึก…'
             : amount > 0
               ? `ยืนยันเบิกออก ${formatBaht(amount)}`
@@ -166,3 +180,5 @@ export function WithdrawSheet({
     </BottomSheet>
   );
 }
+
+export default WithdrawSheet;

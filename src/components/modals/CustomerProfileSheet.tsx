@@ -1,6 +1,7 @@
 // ─────────────────────────────────────────────────────────────
 // components/modals/CustomerProfileSheet.tsx — ประวัติลูกค้ารายบุคคล (โทน Monochrome Ledger)
 // ─────────────────────────────────────────────────────────────
+import { useRef } from 'react';
 import type { CustomerSummary, LoanRecord } from '../../types/loan';
 import { formatBaht, formatThaiShortDate } from '../../lib/format';
 import { BottomSheet } from '../ui/BottomSheet';
@@ -19,27 +20,31 @@ export function CustomerProfileSheet({
   onSelectLoan,
   onQuickLend,
 }: CustomerProfileSheetProps) {
-  if (!customer) return null;
+  const lastCustomerRef = useRef<CustomerSummary | null>(customer);
+  if (customer) lastCustomerRef.current = customer;
+  const viewCustomer = customer ?? lastCustomerRef.current;
+
+  if (!viewCustomer) return null;
 
   return (
     <BottomSheet
       open={Boolean(customer)}
       onClose={onClose}
-      subtitle={`ประวัติสัญญาทั้งหมด ${customer.activeLoans.length + customer.historyLoans.length} รายการ`}
-      title={customer.name}
-      headerRight={<CustomerTierBadge tier={customer.tier} />}
+      subtitle={`ประวัติสัญญาทั้งหมด ${viewCustomer.activeLoans.length + viewCustomer.historyLoans.length} รายการ`}
+      title={viewCustomer.name}
+      headerRight={<CustomerTierBadge tier={viewCustomer.tier} />}
       footer={
-        !customer.hasScam ? (
+        !viewCustomer.hasScam ? (
           <button
             type="button"
             onClick={() => {
               onClose();
-              onQuickLend(customer);
+              onQuickLend(viewCustomer);
             }}
             className="h-12 w-full rounded-xl bg-zinc-950 text-sm font-bold text-white hover:bg-zinc-800 dark:bg-zinc-100 dark:text-zinc-950 dark:hover:bg-zinc-200"
           >
-            ปล่อยกู้ให้ {customer.name} ({formatBaht(customer.lastPrincipal)} ·{' '}
-            {customer.lastDaysBorrowed} วัน)
+            ปล่อยกู้ให้ {viewCustomer.name} ({formatBaht(viewCustomer.lastPrincipal)} ·{' '}
+            {viewCustomer.lastDaysBorrowed} วัน)
           </button>
         ) : undefined
       }
@@ -50,31 +55,31 @@ export function CustomerProfileSheet({
           <div className="pr-3">
             <div className="text-zinc-500 dark:text-zinc-400">กำไรสะสม</div>
             <div className="num mt-1 text-base font-bold text-emerald-700 dark:text-emerald-400">
-              +{formatBaht(customer.totalEarnedInterest)}
+              +{formatBaht(viewCustomer.totalEarnedInterest)}
             </div>
           </div>
           <div className="px-3">
             <div className="text-zinc-500 dark:text-zinc-400">ปิดยอด / ต่อดอก</div>
             <div className="num mt-1 text-base font-bold text-zinc-950 dark:text-zinc-50">
-              {customer.completedCount} / {customer.totalRenewals}
+              {viewCustomer.completedCount} / {viewCustomer.totalRenewals}
             </div>
           </div>
           <div className="pl-3">
             <div className="text-zinc-500 dark:text-zinc-400">ส่งช้า</div>
             <div className="num mt-1 text-base font-bold text-zinc-950 dark:text-zinc-50">
-              {customer.lateCount} ครั้ง
+              {viewCustomer.lateCount} ครั้ง
             </div>
           </div>
         </div>
 
         {/* กำลังกู้ */}
-        {customer.activeLoans.length > 0 && (
+        {viewCustomer.activeLoans.length > 0 && (
           <div className="space-y-2">
             <div className="text-xs font-semibold text-zinc-500 dark:text-zinc-400">
-              กำลังกู้อยู่ ({customer.activeLoans.length})
+              กำลังกู้อยู่ ({viewCustomer.activeLoans.length})
             </div>
             <div className="divide-y divide-hairline overflow-hidden rounded-xl border border-hairline bg-surface">
-              {customer.activeLoans.map((l) => (
+              {viewCustomer.activeLoans.map((l) => (
                 <button
                   key={l.id}
                   type="button"
@@ -108,13 +113,13 @@ export function CustomerProfileSheet({
         )}
 
         {/* ประวัติย้อนหลัง */}
-        {customer.historyLoans.length > 0 && (
+        {viewCustomer.historyLoans.length > 0 && (
           <div className="space-y-2">
             <div className="text-xs font-semibold text-zinc-500 dark:text-zinc-400">
-              ประวัติที่ผ่านมา ({customer.historyLoans.length})
+              ประวัติที่ผ่านมา ({viewCustomer.historyLoans.length})
             </div>
             <div className="divide-y divide-hairline overflow-hidden rounded-xl border border-hairline bg-surface">
-              {customer.historyLoans.map((l) => (
+              {viewCustomer.historyLoans.map((l) => (
                 <button
                   key={l.id}
                   type="button"
@@ -153,3 +158,5 @@ export function CustomerProfileSheet({
     </BottomSheet>
   );
 }
+
+export default CustomerProfileSheet;
